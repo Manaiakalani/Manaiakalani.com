@@ -16,6 +16,9 @@
     "node": ">=22"
   },
   "overrides": {
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "cross-spawn": "7.1.2",
+    "websocket-driver": "0.8.2",
+    "websocket-extensions": "0.3.0"
   }
 }
