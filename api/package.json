@@ -18,7 +18,9 @@
   "overrides": {
     "uuid": "^11.1.1",
     "cross-spawn": "7.1.2",
-    "websocket-driver": "0.8.2",
-    "websocket-extensions": "0.3.0"
+    "websocket-driver": "0.8.3",
+    "websocket-extensions": "0.3.0",
+    "glob": "14.0.7",
+    "minimatch@9": "11.0.10"
   }
 }
