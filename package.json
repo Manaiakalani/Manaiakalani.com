@@ -36,7 +36,7 @@
   "homepage": "https://github.com/Manaiakalani/Manaiakalani.com#readme",
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "serve": "^14.2.8"
   },
   "overrides": {
