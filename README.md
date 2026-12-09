@@ -1,17 +1,22 @@
-# Manaiakalani.com
-
-<img src="docs/assets/hero.png" alt="Manaiakalani.com screenshot" width="800" />
-
-Personal site of Maximilian Stein, Product Manager for Microsoft Intune and Microsoft Security.
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="Manaiakalani.com logo" width="96" />
+  <h1>Manaiakalani.com</h1>
+  <p><strong>Personal site of Maximilian Stein, Product Manager for Microsoft Intune and Microsoft Security.</strong></p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/Manaiakalani.com" alt="MIT License" /></a>
+    <a href="https://github.com/Manaiakalani/Manaiakalani.com/actions/workflows/azure-static-web-apps-gray-smoke-07ceed71e.yml"><img src="https://github.com/Manaiakalani/Manaiakalani.com/actions/workflows/azure-static-web-apps-gray-smoke-07ceed71e.yml/badge.svg" alt="Azure Static Web Apps CI/CD" /></a>
+  </p>
+  <p>
+    <a href="#tech-stack">Tech Stack</a> &middot;
+    <a href="#local-development">Local Development</a> &middot;
+    <a href="#license">License</a>
+  </p>
+  <img src="docs/assets/hero.png" alt="Manaiakalani.com screenshot" width="800" />
+</div>
 
 **[Visit manaiakalani.com](https://manaiakalani.com)**
 
 A lightweight, static personal site built with vanilla HTML, CSS, and JavaScript. Home/about, Thoughts, Projects (GitHub API), Uses, Now, a guestbook wall, a colophon, ⌘K, and a GeoCities mode behind the globe (or Konami, or typing `clippy`). Hosted on **Azure Static Web Apps** and deployed via GitHub Actions on every push to `main`. Pretty URLs (`/thoughts`, `/now`, ...) rewrite to the `.html` files.
-
-<p>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/Manaiakalani.com" alt="MIT License" /></a>
-  <a href="https://github.com/Manaiakalani/Manaiakalani.com/actions/workflows/azure-static-web-apps-gray-smoke-07ceed71e.yml"><img src="https://github.com/Manaiakalani/Manaiakalani.com/actions/workflows/azure-static-web-apps-gray-smoke-07ceed71e.yml/badge.svg" alt="Azure Static Web Apps CI/CD" /></a>
-</p>
 
 ## Tech Stack
 
