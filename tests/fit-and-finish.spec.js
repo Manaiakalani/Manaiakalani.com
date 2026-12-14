@@ -402,22 +402,6 @@ test('geocities toggle deactivates cleanly', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-geocities', 'true');
 });
 
-// ── Analytics script ──
-test('index: analytics script is present and configured correctly', async ({ page }) => {
-  await page.goto('/');
-  const analyticsScript = page.locator(
-    'script[src="https://analytics.manaiakalani.info/api/script.js"]'
-  );
-
-  await expect(analyticsScript).toHaveCount(1);
-  await expect(analyticsScript).toHaveAttribute(
-    'src',
-    'https://analytics.manaiakalani.info/api/script.js'
-  );
-  await expect(analyticsScript).toHaveAttribute('async', '');
-  await expect(analyticsScript).toHaveAttribute('data-site-id', 'c24b6c864956');
-});
-
 // ── Web Vitals script ──
 test('index: web-vitals script tag is present', async ({ page }) => {
   await page.goto('/');
@@ -719,13 +703,16 @@ test('projects: grid clears aria-busy after cards render', async ({ page }) => {
   await expect(page.locator('#all-projects')).toHaveAttribute('aria-busy', 'false');
 });
 
-// ── Analytics coverage on every page ──
-for (const path of ['/projects', '/thoughts', '/404.html']) {
-  test(`${path}: analytics script is present`, async ({ page }) => {
+// The analytics origin is paused. No request should be attempted.
+for (const path of ['/', '/projects', '/thoughts', '/uses', '/404.html']) {
+  test(path + ': analytics is paused', async ({ page }) => {
+    const attempts = [];
+    page.on('request', req => {
+      if (new URL(req.url()).hostname === 'analytics.manaiakalani.info') attempts.push(req.url());
+    });
     await page.goto(path);
-    const analytics = page.locator('script[src="https://analytics.manaiakalani.info/api/script.js"]');
-    await expect(analytics).toHaveCount(1);
-    await expect(analytics).toHaveAttribute('data-site-id', 'c24b6c864956');
+    await expect(page.locator('script[src*="analytics.manaiakalani.info"]')).toHaveCount(0);
+    expect(attempts).toEqual([]);
   });
 }
 

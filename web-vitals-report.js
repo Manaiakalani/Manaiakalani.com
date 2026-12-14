@@ -1,5 +1,10 @@
 // Web Vitals reporting via Rybbit custom events
 (function () {
+  // Paused after repeated origin timeouts. Re-enable only after checking the
+  // Rybbit script and collection endpoint from outside the origin network.
+  const enabled = false;
+  if (!enabled) return;
+
   // Only keep the latest reading for each metric while analytics loads.
   var pending = new Map();
   function flush() {
@@ -9,7 +14,15 @@
     });
     pending.clear();
   }
-  window.addEventListener('mnk:analytics-ready', flush, { once: true });
+  window.addEventListener('load', function () {
+    const script = document.createElement('script');
+    script.src = 'https://analytics.manaiakalani.info/api/script.js';
+    script.dataset.siteId = 'c24b6c864956';
+    script.async = true;
+    script.fetchPriority = 'low';
+    script.addEventListener('load', flush, { once: true });
+    document.head.appendChild(script);
+  }, { once: true });
   import('/vendor/web-vitals@5.3.0/web-vitals.js')
     .then(function (mod) {
       ['onCLS', 'onFCP', 'onINP', 'onLCP', 'onTTFB'].forEach(function (fn) {

@@ -10,7 +10,7 @@ const AUTO_SPIN_SPEED = 0.003;
 const DRAG_SENSITIVITY = 85;
 // 3 so iPhone Pro Max (3x) gets a native buffer instead of an upscaled 2x one.
 const MAX_DPR         = 3;
-const ENTER_DURATION  = 1800;
+const ENTER_DURATION  = 900;
 
 // Glyph cell in CSS px. ~75 columns across the canvas so the face resolves;
 // at 2-3x DPR each glyph still renders at 7-11 device px.
@@ -148,7 +148,7 @@ const ASCIIShader = {
 const _tmpQuat  = new THREE.Quaternion();
 const _tmpEuler = new THREE.Euler();
 
-export function initCube(canvasEl, textureUrl) {
+export function initCube(canvasEl, textureUrl, ready) {
   const scene  = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(10, 1, 0.1, 2000);
   camera.position.z = 500;
@@ -209,12 +209,14 @@ export function initCube(canvasEl, textureUrl) {
       asciiPass.uniforms.uOpacity.value = 1;
       cube.scale.set(1, 1, 1);
       composer.render();
+      ready?.();
       return;
     }
     asciiPass.uniforms.uOpacity.value = 0;
     cube.scale.set(0, 0, 0);
     const start = performance.now();
     (function tick() {
+      if (destroyed) return;
       const t = Math.min(1, (performance.now() - start) / ENTER_DURATION);
       const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       asciiPass.uniforms.uOpacity.value = ease;
@@ -266,6 +268,7 @@ export function initCube(canvasEl, textureUrl) {
     currentQ.slerp(targetQ, DAMPING_FACTOR);
     cube.quaternion.copy(currentQ);
     composer.render();
+    if (ready && cube.scale.x >= 0.5) { ready(); ready = null; }
   }
 
   function onResize() {

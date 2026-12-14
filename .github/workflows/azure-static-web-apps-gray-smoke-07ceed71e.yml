@@ -13,6 +13,12 @@ permissions:
   contents: read
   pull-requests: write
 
+# Serialize pushes from the start so an older, slower test run cannot
+# replace a newer production deployment. PR previews remain independent.
+concurrency:
+  group: swa-${{ github.event_name == 'push' && 'production' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   test:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
@@ -87,7 +93,20 @@ jobs:
         with:
           submodules: true
           lfs: false
+      - name: Check production revision after acquiring the deployment slot
+        if: github.event_name == 'push'
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping superseded revision $GITHUB_SHA (main is $latest)"
+          fi
       - name: Inject Firebase service account
+        if: github.event_name != 'push' || steps.revision.outputs.current == 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
@@ -97,6 +116,7 @@ jobs:
           fi
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > api/.firebase-sa.json
       - name: Build And Deploy
+        if: github.event_name != 'push' || steps.revision.outputs.current == 'true'
         id: builddeploy
         uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9
         with:
@@ -110,6 +130,15 @@ jobs:
           output_location: "/" # Built app content directory - optional
           skip_app_build: true
           ###### End of Repository/Build Configurations ######
+
+      - name: Verify live HTML, stylesheet, scripts and service worker
+        if: github.event_name == 'push' && steps.builddeploy.outcome == 'success'
+        run: |
+          for attempt in {1..10}; do
+            if node scripts/verify-live.mjs; then exit 0; fi
+            sleep 12
+          done
+          exit 1
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
