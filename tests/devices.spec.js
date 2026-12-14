@@ -193,8 +193,8 @@ test('search fits a shortened viewport and can be dismissed by touch', async ({ 
   await expect.poll(() => menu.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(360);
   expect(await menu.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const close = menu.getByRole('button', { name: 'Close search' });
-  const box = await close.boundingBox();
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  // Measure the layout box independently of the dialog entrance transform.
+  expect(await close.evaluate(el => Math.min(el.offsetWidth, el.offsetHeight))).toBeGreaterThanOrEqual(44);
   await close.click();
   await expect(menu).not.toBeVisible();
   await expect(launcher).toHaveAttribute('aria-expanded', 'false');
