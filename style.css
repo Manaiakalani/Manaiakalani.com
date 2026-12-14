@@ -146,7 +146,9 @@ h1, h2 {
     font-weight: 700;
 }
 
-h3 {
+h3,
+header p,
+.site-nav {
     font-family: var(--font-display);
 }
 
@@ -202,13 +204,10 @@ header {
 }
 
 header :focus-visible { outline-color: var(--header-text); }
-
-header h1,
-header .brand-text {
-    font-size: clamp(2rem, 10vw, 4.5rem);
-    line-height: 1.12;
-    margin: 1rem 0 0.75rem;
-    letter-spacing: 0.035em;
+.header-hook .scorpius-trigger:is(:hover, :focus-visible) em {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
 }
 
 /* Short landscape screens (iPhone Duo inner screen turned sideways, ~890x626,
@@ -218,7 +217,9 @@ header .brand-text {
     header {
         padding: calc(3.5rem + env(safe-area-inset-top, 0px)) 0 1.5rem;
     }
-
+    header h1 {
+        margin: 0 0 0.15rem;
+    }
     header .header-subtitle,
     header .header-hook,
     header #typing-effect {
@@ -227,19 +228,14 @@ header .brand-text {
     header .site-nav {
         margin-top: 0.6rem;
     }
-    header h1, header .brand-text {
-        font-size: clamp(2rem, 9vh, 3.5rem);
-        margin: 0.5rem 0 0.15rem;
-    }
 }
 
-/* Pause the gradient when the header is out of view. */
+/* Item 18: no point animating a 400% gradient nobody can see. */
 header.is-offscreen {
     animation-play-state: paused;
 }
 
 header p {
-    text-wrap: balance;
     font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem);
     margin: 0 auto;
     max-width: 40rem;
@@ -792,7 +788,9 @@ html:not([data-geocities="true"]) .footer-visits {
     text-decoration: none;
     font-size: 1rem;
     font-weight: 700;
+    letter-spacing: 0.05em;
     line-height: 1;
+    text-transform: uppercase;
     box-sizing: border-box;
     min-height: var(--touch);
     padding: 0 0.7rem;
@@ -813,9 +811,9 @@ html:not([data-geocities="true"]) .footer-visits {
     z-index: -1;
     inset-inline: 0;
     top: 50%;
-    height: 2.15em;
+    height: 1.75em;
     transform: translateY(-50%);
-    border-radius: 2rem;
+    border-radius: 4px;
     background: transparent;
     transition: background var(--transition-speed) ease;
     pointer-events: none;
@@ -846,33 +844,28 @@ html:not([data-geocities="true"]) .footer-visits {
 
 /* Header Subtitle */
 .header-subtitle {
-    font-size: clamp(1rem, 0.85rem + 0.7vw, 1.35rem);
+    font-size: clamp(0.9rem, 0.8rem + 0.6vw, 1.1rem);
     margin-top: 0.5rem;
-    font-weight: 600;
+    font-weight: 400;
+    max-width: 28rem;
 }
 
 .header-hook {
     font-size: 0.85rem;
     margin: 0.45rem auto 0;
     max-width: 32rem;
+    opacity: 0.92;
     line-height: 1.4;
 }
 
 .header-hook em {
-    font-style: normal;
-    text-decoration: underline dotted;
-    text-underline-offset: 0.32em;
-}
-
-.header-hook .scorpius-trigger:is(:hover, :focus-visible) em {
-    color: inherit;
-    text-decoration-style: solid;
+    font-style: italic;
 }
 
 #typing-effect {
     display: grid;
     min-height: 1.6em;
-    margin-top: 0.25rem;
+    margin-top: 0.75rem;
     font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
 }
 
@@ -1007,7 +1000,6 @@ a.building-card:focus-visible {
 
 .project-card h2,
 .project-card h3 {
-    font-family: var(--font-body);
     text-align: left;
     font-size: 1.2rem;
     font-weight: 700;
@@ -1263,7 +1255,6 @@ a.building-card:focus-visible {
 }
 
 .thought-title {
-    font-family: var(--font-body);
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--text-primary);
@@ -1501,14 +1492,14 @@ a.building-card:focus-visible {
     .cmdk-launcher-key { display: none; }
     .cube-wrapper { width: 240px; height: 240px; }
     .site-nav { gap: 0.25rem 0.35rem; }
-    .site-nav a { font-size: 0.95rem; padding: 0 0.5rem; }
+    .site-nav a { font-size: 0.85rem; padding: 0 0.5rem; }
     .featured-grid { grid-template-columns: 1fr; }
     .projects-grid { grid-template-columns: 1fr; }
     .github-link { font-size: 0.8rem; padding: 0.5rem 0.85rem; width: 100%; }
 }
 
 @media (max-width: 375px) {
-    .site-nav a { font-size: 0.875rem; padding: 0 0.4rem; }
+    .site-nav a { font-size: 0.78rem; padding: 0 0.4rem; }
     .cmdk-launcher-label { display: none; }
     .cmdk-launcher { padding: 0; width: var(--header-control); font-size: 1.05rem; }
 }
@@ -2470,6 +2461,8 @@ main a:not([class]):hover {
 /* Short phone landscape, including the Duo cover display. */
 @media (orientation: landscape) and (max-height: 500px) {
     header { padding-bottom: 1rem; }
+    header h1, header .brand-text { line-height: 1.15; margin: 0.5rem 0 0.15rem; }
+    header #typing-effect { font-size: 1rem; }
     header .site-nav { margin-top: 0.25rem; }
     #about { padding-block: 1.25rem; }
     .about-text h2 { line-height: 1.25; margin-bottom: 0.5rem; }
@@ -2596,7 +2589,7 @@ main a:not([class]):hover {
     transform: translateY(-110%);
     visibility: hidden;
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.25s;
-    font-family: var(--font-body);
+    font-family: var(--font-display);
 }
 
 .mini-nav.is-shown {
@@ -2615,6 +2608,8 @@ main a:not([class]):hover {
     text-decoration: none;
     font-size: 0.85rem;
     font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     border-radius: 4px;
 }
 
@@ -2641,7 +2636,7 @@ main a:not([class]):hover {
 
 @media (max-width: 480px) {
     .mini-nav { gap: 0; }
-    .mini-nav a { font-size: 0.8rem; padding: 0 0.45rem; }
+    .mini-nav a { font-size: 0.72rem; padding: 0 0.45rem; }
     .mini-nav .mini-nav__top-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
     .mini-nav .mini-nav__top { min-width: var(--touch); justify-content: center; padding: 0; }
 }
