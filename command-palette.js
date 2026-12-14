@@ -194,7 +194,8 @@
         '<div class="cmdk__box">' +
             '<div class="cmdk__search">' +
                 '<span class="cmdk__search-icon" aria-hidden="true">' + ic('search') + '</span>' +
-                '<input type="text" class="cmdk__input" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search pages, actions, and writing\u2026" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search pages, actions, and writing" />' +
+                '<input type="text" class="cmdk__input" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search this site\u2026" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search pages, actions, and writing" />' +
+                '<button type="button" class="cmdk__close" aria-label="Close search">×</button>' +
             '</div>' +
             '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Commands"></ul>' +
             '<p class="cmdk__empty" role="status" aria-live="polite"></p>' +
@@ -287,11 +288,23 @@
         try { item.cmd.run(); } finally { close(); }
     }
 
+    // Mobile keyboards can cover the layout viewport even with dvh units.
+    var viewport = window.visualViewport;
+    function fitMenu() {
+        dialog.style.setProperty('--menu-height', viewport.height + 'px');
+    }
+
+    dialog.querySelector('.cmdk__close').addEventListener('click', close);
+
     function open(prefill) {
         if (dialog.open) { input.focus(); return; } // idempotent: showModal() twice throws
         loadContent();
         input.value = prefill || '';
         render();
+        if (viewport) {
+            fitMenu();
+            viewport.addEventListener('resize', fitMenu);
+        }
         dialog.showModal();
         doc.documentElement.classList.add('cmdk-open');
         launcher.setAttribute('aria-expanded', 'true');
@@ -305,6 +318,7 @@
     function toggle() { dialog.open ? close() : open(); }
 
     dialog.addEventListener('close', function () {
+        if (viewport) viewport.removeEventListener('resize', fitMenu);
         doc.documentElement.classList.remove('cmdk-open');
         launcher.setAttribute('aria-expanded', 'false');
     });

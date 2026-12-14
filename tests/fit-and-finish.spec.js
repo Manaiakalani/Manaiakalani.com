@@ -25,7 +25,8 @@ const MOCK_REPOS = [
 ];
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/analytics.manaiakalani.info/**', route => route.abort());
+  // Also cover the two extra tabs opened by the cross-tab guestbook test.
+  await page.context().route('**/analytics.manaiakalani.info/**', route => route.abort());
   await page.route('**/api.github.com/users/*/repos*', route =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(MOCK_REPOS) })
   );

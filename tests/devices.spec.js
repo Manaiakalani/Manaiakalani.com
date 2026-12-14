@@ -171,3 +171,40 @@ test.describe('single screen', () => {
     }
   });
 });
+
+test('intro starts in the first screen and primary navigation fits one row', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const rows = await page.locator('.site-nav a').evaluateAll(links =>
+    links.map(link => Math.round(link.getBoundingClientRect().top))
+  );
+  expect(new Set(rows).size).toBe(1);
+  const intro = await page.locator('.about-text > p').first().boundingBox();
+  expect(intro.y + 24).toBeLessThan(page.viewportSize().height);
+
+  // Rotate the Pro Max and Duo cover while the page is open.
+  const { width, height } = page.viewportSize();
+  if (width === 440 || width === 466) {
+    await page.setViewportSize({ width: height, height: width });
+    const rotated = await page.locator('.about-text > p').first().boundingBox();
+    expect(rotated.y + 24).toBeLessThan(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(height);
+  }
+});
+
+test('search fits a shortened viewport and can be dismissed by touch', async ({ page }) => {
+  await page.goto('/');
+  const launcher = page.locator('.cmdk-launcher');
+  await launcher.click();
+  const menu = page.locator('#cmdk-dialog');
+  await expect(menu).toBeVisible();
+  await page.setViewportSize({ width: page.viewportSize().width, height: 360 });
+  await expect.poll(() => menu.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(360);
+  expect(await menu.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  const close = menu.getByRole('button', { name: 'Close search' });
+  // Measure the layout box independently of the dialog entrance transform.
+  expect(await close.evaluate(el => Math.min(el.offsetWidth, el.offsetHeight))).toBeGreaterThanOrEqual(44);
+  await close.click();
+  await expect(menu).not.toBeVisible();
+  await expect(launcher).toHaveAttribute('aria-expanded', 'false');
+});
