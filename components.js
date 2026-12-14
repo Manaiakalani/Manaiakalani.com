@@ -12,7 +12,7 @@
         var brand = variant === 'home'
             ? '<h1>MANAIAKALANI</h1>'
             : '<span class="brand-text">MANAIAKALANI</span>';
-        var typing = variant === 'home' ? '<p id="typing-effect"></p>' : '';
+        var typing = variant === 'home' ? '<p id="typing-effect">Turning problems into solutions, framing memories, and dad 24/7.</p>' : '';
         var hook = variant === 'home'
             ? '<p class="header-hook"><button type="button" class="scorpius-trigger" aria-expanded="false" aria-controls="scorpius-sky"><em>Manaiakalani is Maui\'s fishhook, the Hawaiian name for Scorpius.</em></button></p>'
             : '';
@@ -29,7 +29,7 @@
                     '<a href="/uses">Uses</a>' +
                 '</nav>' +
             '</div>' +
-            // Slim bar shown on scroll-up once the header is out of view (script.js).
+            // Compact navigation once the header is out of view (script.js).
             '<nav class="mini-nav" aria-label="Quick" aria-hidden="true" inert>' +
                 '<a href="#main" class="mini-nav__top"><span class="mini-nav__arrow" aria-hidden="true">\u2191</span><span class="mini-nav__top-label">Top</span></a>' +
                 '<a href="/">About</a>' +

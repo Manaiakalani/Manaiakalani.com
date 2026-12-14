@@ -43,7 +43,7 @@
     <!-- Self-hosted Doto: preload the latin subset used above the fold -->
     <link rel="preload" href="/fonts/doto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- External CSS -->
-    <link rel="stylesheet" href="style.css?v=3388731e">
+    <link rel="stylesheet" href="style.css?v=0c2da9f4">
 
     <!-- RSS Feed -->
     <link rel="alternate" type="application/atom+xml" title="Thoughts | Maximilian Stein" href="/feed.xml">
@@ -52,7 +52,7 @@
     <link rel="manifest" href="/manifest.json">
 
     <!-- Prevent flash: apply saved theme/geocities before paint -->
-    <script src="boot.js?v=66ae0b80"></script>
+    <script src="boot.js?v=f28d0e2d"></script>
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -70,18 +70,6 @@
       }
     </script>
 
-    <!-- Analytics - self-hosted Rybbit on our own subdomain. Deliberately no
-         SRI: /api/script.js is a rolling endpoint that changes whenever the
-         instance is upgraded, so a pinned hash would silently break analytics
-         on every upgrade. The endpoint does send Access-Control-Allow-Origin
-         when a request carries an Origin header, so a crossorigin pair would in
-         fact work - the reason is update cadence, not CORS. CSP script-src pins
-         the origin instead. -->
-    <script
-      src="https://analytics.manaiakalani.info/api/script.js"
-      data-site-id="c24b6c864956"
-      defer
-    ></script>
 </head>
 <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -103,19 +91,19 @@
             <h2>Editor &amp; Terminal</h2>
             <ul class="uses-list">
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="editor" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="editor" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 3.5A1.5 1.5 0 0 1 4.5 2h15A1.5 1.5 0 0 1 21 3.5v17a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20.5v-17ZM5 7h14v12.5H5V7Zm1.2-3h2.3v1.4H6.2V4Z"/><path fill="currentColor" d="M7 10h10v1.5H7zm0 3h7v1.5H7zm0 3h8.5V17.5H7z"/></svg></span>
                     <span class="uses-copy"><strong>Visual Studio Code</strong><span class="uses-note">Primary editor for everything from HTML to Python</span></span>
                 </li>
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="terminal" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="terminal" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-15ZM7.2 8.2 11 12l-3.8 3.8-1.5-1.5L8 12 5.7 9.7l1.5-1.5ZM12 14.4h6.2V16H12z"/></svg></span>
                     <span class="uses-copy"><strong>Windows Terminal</strong><span class="uses-note">PowerShell and WSL2 profiles</span></span>
                 </li>
                 <li data-motion="spin">
-                    <span class="uses-icon" data-icon="spark" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="spark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.4 13.7 9 21.6 12 13.7 15 12 22.6 10.3 15 2.4 12 10.3 9 12 1.4z"/></svg></span>
                     <span class="uses-copy"><strong>GitHub Copilot</strong><span class="uses-note">AI pair programming assistant</span></span>
                 </li>
                 <li data-motion="spin">
-                    <span class="uses-icon" data-icon="jupyter" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="jupyter" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.2 4.4a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8Zm7.6 0a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8ZM12 12.6a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2Z"/></svg></span>
                     <span class="uses-copy"><strong>Jupyter Notebook</strong><span class="uses-note">Notebooks for data and experiments</span></span>
                 </li>
             </ul>
@@ -125,19 +113,19 @@
             <h2>Hardware</h2>
             <ul class="uses-list">
                 <li data-motion="tilt">
-                    <span class="uses-icon" data-icon="laptop" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="laptop" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 5.2A1.2 1.2 0 0 1 5.2 4h13.6A1.2 1.2 0 0 1 20 5.2V15H4V5.2ZM2.4 16.4h19.2V19a1 1 0 0 1-1 1H3.4a1 1 0 0 1-1-1v-2.6Z"/></svg></span>
                     <span class="uses-copy"><strong>Surface Laptop</strong><span class="uses-note">Daily driver for work</span></span>
                 </li>
                 <li data-motion="tilt">
-                    <span class="uses-icon" data-icon="air" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="air" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.6 6.2A1.2 1.2 0 0 1 4.8 5h14.4A1.2 1.2 0 0 1 20.4 6.2V14H3.6V6.2ZM2 15.2h20v1.6a.8.8 0 0 1-.8.8H2.8a.8.8 0 0 1-.8-.8v-1.6Z"/></svg></span>
                     <span class="uses-copy"><strong>MacBook Air</strong><span class="uses-note">Travel and personal laptop</span></span>
                 </li>
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="tower" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="tower" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M7.2 2h9.6v20H7.2V2Zm2.3 2.2h5v1.7h-5V4.2Zm0 3.2h5v1.2h-5V7.4Zm0 2.2h5v1.2h-5V9.6ZM12 18.4a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Z"/></svg></span>
                     <span class="uses-copy"><strong>Custom Desktop</strong><span class="uses-note">Side projects and gaming</span></span>
                 </li>
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="screens" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="screens" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.8 4.2h9.2v8.2H1.8zm11.2 0h9.2v8.2h-9.2zM5.6 13.2h1.4V15H3.8v1.5h6.2V15H7.6v-1.8zm11.2 0h1.4V15h-3.2v1.5h6.2V15h-1.8v-1.8z"/></svg></span>
                     <span class="uses-copy"><strong>Dual Monitors</strong><span class="uses-note">Essential for multitasking</span></span>
                 </li>
             </ul>
@@ -148,23 +136,23 @@
             <p class="uses-lead">The recording chain: condenser on an arm, into a Scarlett, out to Rokits, plus Koss KPH40s for close listening.</p>
             <ul class="uses-list">
                 <li data-motion="bob">
-                    <span class="uses-icon" data-icon="mic" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="mic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9.1 2.2h5.8A3.2 3.2 0 0 1 18.1 5.4v6.4a6.1 6.1 0 0 1-12.2 0V5.4A3.2 3.2 0 0 1 9.1 2.2ZM6.2 11.4H4.4a7.6 7.6 0 0 0 6.7 7.3V21H8.2v1.8h7.6V21h-2.9v-2.3a7.6 7.6 0 0 0 6.7-7.3h-1.8a5.8 5.8 0 0 1-11.6 0Z"/></svg></span>
                     <span class="uses-copy"><strong>Audio-Technica AT2020</strong><span class="uses-note">Cardioid condenser microphone for voice, streams, and calls</span></span>
                 </li>
                 <li data-motion="swing">
-                    <span class="uses-icon" data-icon="arm" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="arm" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 18.2h7.4v2.4H3.4zm3 0V11.6L14.2 5l1.6 1.7-6.4 5.5.8 1.7 7.3-3.3 1.3 1.8-8.4 3.8c-1.4.6-2.4 1.8-2.8 3.2H6.4ZM18.4 4.4a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Z"/></svg></span>
                     <span class="uses-copy"><strong>RODE PSA1+</strong><span class="uses-note">Professional studio arm</span></span>
                 </li>
                 <li data-motion="spin">
-                    <span class="uses-icon" data-icon="interface" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="interface" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M2.4 6.4h19.2v11.2H2.4V6.4ZM7.2 9.2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Zm7.6 0a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8ZM6.2 16.2h2v1.2h-2zm3.4 0h2v1.2h-2z"/></svg></span>
                     <span class="uses-copy"><strong>Focusrite Scarlett 2i2</strong><span class="uses-note">2-in / 2-out audio interface</span></span>
                 </li>
                 <li data-motion="pulse">
-                    <span class="uses-icon" data-icon="speaker" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="speaker" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M5.2 3.2h13.6v17.6H5.2V3.2ZM12 8.1a4.6 4.6 0 1 0 .1 9.2 4.6 4.6 0 0 0-.1-9.2Zm0 2.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8ZM9.2 5h5.6v1.4H9.2V5Z"/></svg></span>
                     <span class="uses-copy"><strong>KRK ROKIT 5 G4</strong><span class="uses-note">Pair of 5&quot; studio monitors</span></span>
                 </li>
                 <li data-motion="swing">
-                    <span class="uses-icon" data-icon="headphones" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="headphones" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.2 12.6V11a5.8 5.8 0 0 1 11.6 0v1.6h-2V11a3.8 3.8 0 0 0-7.6 0v1.6H6.2ZM3.6 12.8h3.4v8.2H5.2A1.6 1.6 0 0 1 3.6 19.4v-6.6Zm13.4 0h3.4v6.6a1.6 1.6 0 0 1-1.6 1.6h-1.8v-8.2Z"/></svg></span>
                     <span class="uses-copy"><strong>Koss KPH40</strong><span class="uses-note">On-ear headphones for close listening</span></span>
                 </li>
             </ul>
@@ -174,19 +162,19 @@
             <h2>Productivity</h2>
             <ul class="uses-list">
                 <li data-motion="bob">
-                    <span class="uses-icon" data-icon="chat" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="chat" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.2 3.4h17.6v12.2H9.1L3.2 21V3.4z"/></svg></span>
                     <span class="uses-copy"><strong>Microsoft Teams</strong><span class="uses-note">Primary communication at work</span></span>
                 </li>
                 <li data-motion="tilt">
-                    <span class="uses-icon" data-icon="notebook" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="notebook" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M5 2h14v20H5V2Zm2.2 0H8.6v20H7.2V2ZM10 6.2h7v1.7h-7V6.2Zm0 3.3h7v1.7h-7V9.5Z"/></svg></span>
                     <span class="uses-copy"><strong>OneNote</strong><span class="uses-note">Meeting notes and brainstorming</span></span>
                 </li>
                 <li data-motion="tilt">
-                    <span class="uses-icon" data-icon="phone" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="phone" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8 2h8a1.7 1.7 0 0 1 1.7 1.7v16.6A1.7 1.7 0 0 1 16 22H8a1.7 1.7 0 0 1-1.7-1.7V3.7A1.7 1.7 0 0 1 8 2Zm1.5 3.2h5v9.4h-5V5.2ZM11 18.6h2v1.3h-2v-1.3Z"/></svg></span>
                     <span class="uses-copy"><strong>iPhone Notes</strong><span class="uses-note">Quick capture on the phone</span></span>
                 </li>
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="check" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm12.2 6.1-1.5-1.4-5.1 5.4-2.3-2.3-1.5 1.5 3.8 3.8 6.6-7z"/></svg></span>
                     <span class="uses-copy"><strong>Microsoft To Do</strong><span class="uses-note">Personal task tracking</span></span>
                 </li>
             </ul>
@@ -196,15 +184,15 @@
             <h2>Development</h2>
             <ul class="uses-list">
                 <li data-motion="swing">
-                    <span class="uses-icon" data-icon="branch" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="branch" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.2 3.2a2.8 2.8 0 0 1 1.3 5.3v2.3c1.7.4 3.2 1.3 4.4 2.5a6.8 6.8 0 0 1 2.3-1.5V9.6a2.8 2.8 0 1 1 2.2 0v2.6A8.8 8.8 0 0 0 12.8 16a6.6 6.6 0 0 1-4.3 3.2 2.8 2.8 0 1 1-2.2-.1 4.4 4.4 0 0 0 3.2-2.3c.4-.7.6-1.4.7-2.2H8.5A2.8 2.8 0 0 1 7.2 3.2Z"/></svg></span>
                     <span class="uses-copy"><strong>Git + GitHub</strong><span class="uses-note">Version control and collaboration</span></span>
                 </li>
                 <li data-motion="bob">
-                    <span class="uses-icon" data-icon="crate" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="crate" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2 21.5 7v10L12 21.8 2.5 17V7L12 2.2Zm0 2.4L5.2 8 12 11.4 18.8 8 12 4.6ZM4.7 9.7v6.2L11 19.3v-6.2L4.7 9.7Zm14.6 0L13 13.1v6.2l6.3-3.4V9.7Z"/></svg></span>
                     <span class="uses-copy"><strong>Docker</strong><span class="uses-note">Containerized dev environments and self-hosted services</span></span>
                 </li>
                 <li data-motion="bob">
-                    <span class="uses-icon" data-icon="cloud" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="cloud" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8.4 6.2a5.4 5.4 0 0 1 5.1 3.6h.4a4.8 4.8 0 0 1 .3 9.6H7.6A5.1 5.1 0 0 1 7.4 9.3a5.4 5.4 0 0 1 1-3.1Z"/></svg></span>
                     <span class="uses-copy"><strong>Azure Static Web Apps</strong><span class="uses-note">Hosting for this site</span></span>
                 </li>
             </ul>
@@ -214,15 +202,15 @@
             <h2>Creative &amp; Media</h2>
             <ul class="uses-list">
                 <li data-motion="pulse">
-                    <span class="uses-icon" data-icon="camera" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="camera" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8.2 4.2 9.6 2.6h4.8l1.4 1.6H20a1.2 1.2 0 0 1 1.2 1.2v13a1.2 1.2 0 0 1-1.2 1.2H4a1.2 1.2 0 0 1-1.2-1.2v-13A1.2 1.2 0 0 1 4 4.2h4.2ZM12 8.4a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8Zm0 2.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg></span>
                     <span class="uses-copy"><strong>OBS Studio</strong><span class="uses-note">Screen recording and streaming</span></span>
                 </li>
                 <li data-motion="spin">
-                    <span class="uses-icon" data-icon="palette" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="palette" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2.2A9.8 9.8 0 0 1 20.6 16c-.6 1.6-2.4 2-3.8 1.2-1-.6-1.5-1.7-1.4-2.8v-.4c0-1.2.9-2.2 2.1-2.3h.7A3.3 3.3 0 0 0 18.4 5.6 7.6 7.6 0 1 0 12 19.6h.6v2.2H12A9.8 9.8 0 0 1 12 2.2ZM8.2 7.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm4.4.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8ZM7.2 12.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z"/></svg></span>
                     <span class="uses-copy"><strong>Canva</strong><span class="uses-note">Quick graphics and social media assets</span></span>
                 </li>
                 <li data-motion="pulse">
-                    <span class="uses-icon" data-icon="wave" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="wave" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5h2.2v9H4zm3.5-4h2.2v13H7.5zm3.5 2.4h2.2v10.6H11zm3.5-5.2h2.2v15.8H14.5zM18 8h2.2v10.5H18z"/></svg></span>
                     <span class="uses-copy"><strong>Audacity</strong><span class="uses-note">Audio editing for content</span></span>
                 </li>
             </ul>
@@ -232,15 +220,15 @@
             <h2>Homelab &amp; Self-Hosting</h2>
             <ul class="uses-list">
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="server" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="server" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 3h17.2v5.2H3.4zm0 6.4h17.2v5.2H3.4zm0 6.4h17.2V21H3.4zM6 5.1h2.2v1.2H6zm0 6.4h2.2v1.2H6zm0 6.4h2.2v1.2H6z"/></svg></span>
                     <span class="uses-copy"><strong>Proxmox</strong><span class="uses-note">Hypervisor for VMs and containers</span></span>
                 </li>
                 <li data-motion="pulse">
-                    <span class="uses-icon" data-icon="chart" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="chart" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.2 12.2h3.4V20H4.2zm6.1-6h3.4V20h-3.4zm6.1 3.3h3.4V20h-3.4zM3 20.8h18v1.6H3z"/></svg></span>
                     <span class="uses-copy"><strong>Rybbit Analytics</strong><span class="uses-note">Self-hosted web analytics for this site</span></span>
                 </li>
                 <li data-motion="pop">
-                    <span class="uses-icon" data-icon="funnel" aria-hidden="true"></span>
+                    <span class="uses-icon" data-icon="funnel" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.2 3.4h17.6l-5.8 7.4v5.3L12.2 21l-3.2-4.9v-5.3L3.2 3.4z"/></svg></span>
                     <span class="uses-copy"><strong>Nginx Proxy Manager</strong><span class="uses-note">Reverse proxy and SSL termination</span></span>
                 </li>
             </ul>
@@ -253,10 +241,10 @@
     </footer>
 
     <!-- External JavaScript -->
-    <script defer src="icons.js?v=8e859fc3"></script>
-    <script defer src="components.js?v=c7a57b88"></script>
+    <script defer src="icons.js?v=9e89f5b7"></script>
+    <script defer src="components.js?v=73e08f34"></script>
     <script defer src="guestbook.js?v=97c19949"></script>
-    <script defer src="script.js?v=5904f2d8"></script>
+    <script defer src="script.js?v=7eba8db7"></script>
 
     <!-- ASCII Cube -->
     <script type="importmap">
@@ -281,6 +269,6 @@
     }
     </script>
     <script defer src="command-palette.js?v=4016d1fd"></script>
-    <script type="module" src="web-vitals-report.js?v=f5a0338b"></script>
+    <script type="module" src="web-vitals-report.js?v=94858ec3"></script>
 </body>
 </html>

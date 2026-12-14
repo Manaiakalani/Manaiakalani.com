@@ -3,6 +3,17 @@
   // rules (Clippy balloon hidden until click, etc.) don't flash.
   document.documentElement.classList.add("js");
 
+  // Only animate the first home visit in this tab. CSS releases the full
+  // text automatically if the deferred script takes too long to arrive.
+  if (location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    try {
+      if (!sessionStorage.getItem("mnk:intro")) {
+        sessionStorage.setItem("mnk:intro", "1");
+        document.documentElement.classList.add("intro-pending");
+      }
+    } catch (e) { /* Show the complete text when storage is unavailable. */ }
+  }
+
   // One-time localStorage migration: unnamespaced → mnk: prefix
   try {
     var migrations = [['theme','mnk:theme'],['geocities','mnk:geocities'],['gh_repos_cache','mnk:gh_repos_cache'],['gc-visitors','mnk:gc-visitors']];

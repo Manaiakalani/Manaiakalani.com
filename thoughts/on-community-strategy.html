@@ -44,7 +44,7 @@
     <!-- Self-hosted Doto: preload the latin subset used above the fold -->
     <link rel="preload" href="/fonts/doto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- External CSS -->
-    <link rel="stylesheet" href="/style.css?v=3388731e">
+    <link rel="stylesheet" href="/style.css?v=0c2da9f4">
 
     <!-- RSS Feed -->
     <link rel="alternate" type="application/atom+xml" title="Thoughts | Maximilian Stein" href="/feed.xml">
@@ -53,7 +53,7 @@
     <link rel="manifest" href="/manifest.json">
     
     <!-- Prevent flash: apply saved theme/geocities before paint -->
-    <script src="/boot.js?v=66ae0b80"></script>
+    <script src="/boot.js?v=f28d0e2d"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -77,18 +77,6 @@
     }
     </script>
 
-    <!-- Analytics - self-hosted Rybbit on our own subdomain. Deliberately no
-         SRI: /api/script.js is a rolling endpoint that changes whenever the
-         instance is upgraded, so a pinned hash would silently break analytics
-         on every upgrade. The endpoint does send Access-Control-Allow-Origin
-         when a request carries an Origin header, so a crossorigin pair would in
-         fact work - the reason is update cadence, not CORS. CSP script-src pins
-         the origin instead. -->
-    <script
-      src="https://analytics.manaiakalani.info/api/script.js"
-      data-site-id="c24b6c864956"
-      defer
-    ></script>
 
 </head>
 <body>
@@ -115,10 +103,10 @@
     </footer>
 
     <!-- External JavaScript -->
-    <script defer src="/icons.js?v=8e859fc3"></script>
-    <script defer src="/components.js?v=c7a57b88"></script>
+    <script defer src="/icons.js?v=9e89f5b7"></script>
+    <script defer src="/components.js?v=73e08f34"></script>
     <script defer src="/guestbook.js?v=97c19949"></script>
-    <script defer src="/script.js?v=5904f2d8"></script>
+    <script defer src="/script.js?v=7eba8db7"></script>
 
     <!-- ASCII Cube -->
     <script type="importmap">
@@ -143,6 +131,6 @@
     }
     </script>
     <script defer src="/command-palette.js?v=4016d1fd"></script>
-    <script type="module" src="/web-vitals-report.js?v=f5a0338b"></script>
+    <script type="module" src="/web-vitals-report.js?v=94858ec3"></script>
 </body>
 </html>

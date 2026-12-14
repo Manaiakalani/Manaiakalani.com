@@ -45,10 +45,12 @@ function loadChrome() {
   }
   if (!sandbox.mnkChrome || !sandbox.mnkIcon) throw new Error('components.js/icons.js did not expose mnkChrome/mnkIcon');
   const hydrate = (html) =>
-    html.replace(/(<span\b[^>]*\bdata-icon="([\w-]+)"[^>]*>)<\/span>/g, (m, open, name) => open + (sandbox.mnkIcon(name) || '') + '</span>');
+    html.replace(/(<span\b[^>]*\bdata-icon="([\w-]+)"[^>]*>)(?:<svg\b[^>]*>[\s\S]*?<\/svg>)?<\/span>/g,
+      (m, open, name) => open + sandbox.mnkIcon(name) + '</span>');
   return {
-    header: (variant) => hydrate(sandbox.mnkChrome.header(variant)),
-    footer: () => hydrate(sandbox.mnkChrome.footer())
+    hydrate,
+    header: sandbox.mnkChrome.header,
+    footer: sandbox.mnkChrome.footer
   };
 }
 
@@ -67,10 +69,12 @@ for (const file of PAGES) {
     /(<div class="container" id="footer-content")[^>]*>[\s\S]*?(\s*<\/footer>)/,
     (m, open, close) => open + ' data-injected="true">' + chrome.footer() + '</div>' + close
   );
+  // Render page icons too, including the Uses list, before any scripts load.
+  out = chrome.hydrate(out);
   if (out === src) continue;
   dirty += 1;
   if (checkMode) {
-    console.error('STALE CHROME: ' + file + ' header/footer differ from components.js. Run `node build-chrome.js`.');
+    console.error('STALE CHROME: ' + file + ' chrome or icons differ from source. Run `node build-chrome.js`.');
   } else {
     fs.writeFileSync(p, out);
     console.log('rendered chrome into ' + file);

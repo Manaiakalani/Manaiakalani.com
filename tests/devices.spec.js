@@ -1,5 +1,5 @@
 // Device fit: iPhone Pro Max, iPhone Duo (outer, inner, inner landscape), desktop.
-// Guards the UX/spacing pass: iOS input zoom, pre-rendered chrome, the scroll-up
+// Guards the UX/spacing pass: iOS input zoom, pre-rendered chrome, the compact
 // mini nav, readable measure, and a header that fits short landscape screens.
 const { test, expect } = require('@playwright/test');
 
@@ -47,15 +47,21 @@ test.describe('single screen', () => {
     await expect(page.locator('#ascii-cube')).toHaveCount(1);
   });
 
-  test('mini nav slides in on scroll-up past the header, then hides at the top', async ({ page }) => {
+  test('mini nav stays above content in both scroll directions and hides at the top', async ({ page }) => {
     await page.goto('/thoughts');
     const mini = page.locator('.mini-nav');
     await expect(mini).toHaveAttribute('inert', '');
     await expect(mini).not.toHaveClass(/is-shown/);
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
-    await page.waitForTimeout(150);
-    await page.evaluate(() => window.scrollBy(0, -200));
+    await expect(mini).toHaveClass(/is-shown/);
+    await expect.poll(() => mini.evaluate(el => {
+      const link = el.querySelector('a');
+      const r = link.getBoundingClientRect();
+      return Math.abs(el.getBoundingClientRect().top) < 1 &&
+        link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    })).toBe(true);
+    await page.evaluate(() => window.scrollBy(0, -2));
     await expect(mini).toHaveClass(/is-shown/);
     await expect(mini).not.toHaveAttribute('inert', '');
     await expect(mini.locator('a[aria-current="page"]')).toHaveAttribute('href', '/thoughts');
@@ -207,4 +213,33 @@ test('search fits a shortened viewport and can be dismissed by touch', async ({ 
   await close.click();
   await expect(menu).not.toBeVisible();
   await expect(launcher).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Uses ships every list icon in the HTML', async ({ request }) => {
+  const html = await (await request.get('/uses')).text();
+  const icons = html.match(/<span class="uses-icon"[^>]*>/g);
+  expect(icons.length).toBeGreaterThan(0);
+  expect(html.match(/<span class="uses-icon"[^>]*><svg\b/g)).toHaveLength(icons.length);
+});
+
+test('a stalled analytics host cannot hold up navigation or controls', async ({ page }) => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('**/analytics.manaiakalani.info/**', async route => {
+    await pending;
+    await route.abort();
+  });
+  try {
+    const analytics = page.waitForRequest('**/analytics.manaiakalani.info/**');
+    await page.goto('/');
+    await analytics;
+    const line = 'Turning problems into solutions, framing memories, and dad 24/7.';
+    await expect(page.locator('#typing-effect')).toHaveText(line, { timeout: 2500 });
+    await page.locator('.site-nav a[href="/uses"]').click();
+    await expect(page.locator('.uses-icon svg').first()).toBeVisible();
+    await page.locator('.cmdk-launcher').click();
+    await expect(page.locator('#cmdk-dialog')).toBeVisible();
+  } finally {
+    release();
+  }
 });
