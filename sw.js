@@ -48,7 +48,6 @@ var CORE_EXTRA = [
     '/humans.txt',
     '/llms.txt',
     '/badge-88x31.png',
-    '/horizon.svg', '/starlight.svg',
     '/manifest.json',
     '/icon-192.png',
     '/icon-512.png',

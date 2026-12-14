@@ -201,11 +201,15 @@ p {
 
 /* Header */
 header {
-    background: url('/horizon.svg') center bottom / 100% clamp(54px, 10vw, 140px) no-repeat,
-        linear-gradient(165deg, #10172f, #263769 46%, #674473 78%, #bd6469) 0 50% / 150% 100%;
-    animation: gradient 30s ease infinite;
-    --toggle-bg: rgba(255, 255, 255, 0.12);
-    --focus-ring: #ffdfae;
+    background: linear-gradient(-45deg, 
+        #0f4c81, /* Classic Blue */
+        #c84534, /* Accessible Coral */
+        #6a4c93, /* Royal Purple */
+        #8a6f00, /* Rich Gold */
+        #5a7b3b  /* Deep Green */
+    );
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
     color: var(--header-text);
     text-align: center;
     /* The corner controls drop by the safe-area inset (~60px in an installed,
@@ -214,15 +218,7 @@ header {
     position: relative;
 }
 
-/* Keep bright stars away from the lettering and controls. */
-html:not([data-geocities="true"]) header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url('/starlight.svg') center top / 420px 240px;
-    mask-image: radial-gradient(ellipse closest-side, transparent 55%, #000 120%);
-    pointer-events: none;
-}
+header :focus-visible { outline-color: var(--header-text); }
 
 header h1,
 header .brand-text {
@@ -254,7 +250,7 @@ header .brand-text {
     }
 }
 
-/* Pause the sky when the header is out of view. */
+/* Pause the gradient when the header is out of view. */
 header.is-offscreen {
     animation-play-state: paused;
 }
@@ -794,9 +790,9 @@ html:not([data-geocities="true"]) .footer-visits {
 
 /* Gradient Animation */
 @keyframes gradient {
-    0% { background-position: center bottom, 0% 50%; }
-    50% { background-position: center bottom, 100% 50%; }
-    100% { background-position: center bottom, 0% 50%; }
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 /* Navigation */
@@ -876,7 +872,6 @@ html:not([data-geocities="true"]) .footer-visits {
     font-size: 0.85rem;
     margin: 0.45rem auto 0;
     max-width: 32rem;
-    color: #ffdfae;
     line-height: 1.4;
 }
 
@@ -887,7 +882,7 @@ html:not([data-geocities="true"]) .footer-visits {
 }
 
 .header-hook .scorpius-trigger:is(:hover, :focus-visible) em {
-    color: #ffdfae;
+    color: inherit;
     text-decoration-style: solid;
 }
 
