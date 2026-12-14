@@ -2,7 +2,6 @@
 (function () {
   'use strict';
 
-  const GC_KEY = 'mnk:geocities';
   const root = document.documentElement;
   const toggle = document.querySelector('.geocities-toggle');
   if (!toggle) return;
@@ -792,22 +791,7 @@
     }
   }
 
-  // ---- Toggle handler ----
-  toggle.addEventListener('click', function () {
-    var isActive = root.getAttribute('data-geocities') === 'true';
-    var next = !isActive;
-    try { localStorage.setItem(GC_KEY, next ? 'true' : 'false'); } catch (e) { /* storage unavailable */ }
-    toggle.setAttribute('aria-pressed', String(next));
-    applyGeoCities(next);
-  });
-
-  // ---- Initialize from stored state ----
-  var storedGeo = null;
-  try { storedGeo = localStorage.getItem(GC_KEY); } catch (e) { /* storage unavailable */ }
-  if (storedGeo === 'true') {
-    applyGeoCities(true);
-  }
-
+  window.applyGeoCities = applyGeoCities;
   window.openGuestbook = openGuestbook;
   window.enableGeoCities = function () {
     if (root.getAttribute('data-geocities') === 'true') return;

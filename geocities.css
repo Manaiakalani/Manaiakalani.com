@@ -293,9 +293,14 @@ html[data-geocities="true"] .geocities-toggle {
   background: var(--gc-accent);
   border: 2px solid var(--gc-border);
   color: var(--gc-border);
-  animation: gc-pulse 1s ease infinite;
+
   font-size: 1.2rem;
   border-radius: 4px;
+}
+
+/* Animate the glyph without moving the touch target. */
+html[data-geocities="true"] .geocities-toggle svg {
+  animation: gc-pulse 1s ease infinite;
 }
 
 /* ---------- Under Construction Banner ---------- */

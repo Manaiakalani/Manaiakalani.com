@@ -681,6 +681,29 @@
     }
 })();
 
+// Acknowledge internal navigation at once. Leave navigation, history and
+// modified clicks to the browser, and clear feedback on back/forward restore.
+(function () {
+    var active, timer;
+    function clear() {
+        if (active) active.removeAttribute('data-navigating');
+        active = null;
+        clearTimeout(timer);
+    }
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin ||
+            a.pathname === location.pathname || !a.closest('nav, main, footer')) return;
+        clear();
+        active = a;
+        a.setAttribute('data-navigating', '');
+        timer = setTimeout(clear, 1800);
+    });
+    window.addEventListener('pagehide', clear);
+    window.addEventListener('pageshow', clear);
+})();
+
 // --- Prefetch internal pages on hover / focus / touch intent (all pages) ---
 (function () {
     var conn = navigator.connection;
@@ -689,6 +712,9 @@
         if (/(^|-)2g$/.test(conn.effectiveType || '')) return; // skip slow connections
     }
 
+    // Modern browsers already warm internal links via our speculation rules.
+    if (window.HTMLScriptElement && HTMLScriptElement.supports &&
+        HTMLScriptElement.supports('speculationrules') && document.querySelector('script[type="speculationrules"]')) return;
     var link = document.createElement('link');
     if (!(link.relList && link.relList.supports && link.relList.supports('prefetch'))) return;
 
@@ -698,7 +724,7 @@
         if (!a || a.target === '_blank' || a.hasAttribute('download')) return false;
         var url;
         try { url = new URL(a.href, location.href); } catch (e) { return false; }
-        if (url.origin !== location.origin) return false;          // external
+        if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return false;          // external
         if (url.pathname === location.pathname) return false;      // same page / hash
         if (/\.(css|js|png|jpe?g|webp|woff2|json|xml|txt|svg)$/i.test(url.pathname)) return false;
         return true;
@@ -709,7 +735,7 @@
         if (!a || !prefetchable(a)) return;
         var u = new URL(a.href, location.href);
         var href = u.origin + u.pathname + u.search; // drop hash so #a and #b de-dupe
-        if (seen[href]) return;
+        if (seen[href] || Object.keys(seen).length >= 6) return;
         seen[href] = true;
         var l = document.createElement('link');
         l.rel = 'prefetch';

@@ -392,7 +392,7 @@ test('geocities toggle deactivates cleanly', async ({ page }) => {
 
   await toggle.click();
   await expect(page.locator('.gc-construction-banner')).toBeVisible();
-  await toggle.click({ force: true });
+  await toggle.click();
 
   await expect(page.locator('.gc-construction-banner')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-geocities', 'true');
@@ -1118,7 +1118,15 @@ test('command palette: launcher is present on every page', async ({ page }) => {
 });
 
 // ── Prefetch on intent ──
-test('prefetch: hovering an internal link injects a document prefetch hint', async ({ page }) => {
+test('native speculation does not also inject duplicate prefetch links', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('script[type="speculationrules"]')).toHaveCount(1);
+  await page.locator('.site-nav a[href="/projects"]').hover();
+  await expect(page.locator('head link[rel="prefetch"]')).toHaveCount(0);
+});
+
+test('prefetch: fallback injects a document hint when speculation rules are unavailable', async ({ page }) => {
+  await page.addInitScript(() => { HTMLScriptElement.supports = () => false; });
   await page.goto('/');
   const link = page.locator('nav a[href="/projects"], nav a[href="/projects.html"]').first();
   await link.hover();

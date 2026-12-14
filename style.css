@@ -1501,6 +1501,27 @@ a.building-card:focus-visible {
     transform: scale(1.1);
 }
 
+/* Keep native navigation, pinch zoom and keyboard focus. */
+a[href], button {
+    touch-action: manipulation;
+}
+
+a[href]:active, a[data-navigating], button:active {
+    opacity: 0.72;
+    transition: none;
+}
+
+.geocities-toggle[aria-busy="true"] {
+    box-shadow: inset 0 0 0 2px currentColor;
+    background: var(--toggle-hover);
+    transition: none;
+}
+
+.site-nav a:active::before, .site-nav a[data-navigating]::before {
+    transition: none;
+    background: rgba(255, 255, 255, 0.35);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     :root { --header-inset: 0.8rem; }

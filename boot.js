@@ -26,99 +26,50 @@
     }
   } catch (e) { /* localStorage unavailable */ }
 
-  var GEO_CSS_HREF = "/geocities.css?v=bdb6426a";
-  var GEO_JS_HREF = "/geocities.js?v=f2d8e505";
+  var GEO_CSS_HREF = "/geocities.css?v=fab7a232";
+  var GEO_JS_HREF = "/geocities.js?v=c1e90980";
   var GEO_KEY = "mnk:geocities";
-  var geoCssPromise;
-  var geoJsPromise;
-  var geoScriptReady = false;
-
-  function onReady(callback) {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", callback, { once: true });
+  var styles, behavior;
+  // If a request stalls, let the next tap try again. Never replay a click.
+  function resource(tag, url, priority) {
+    var node = document.createElement(tag);
+    var css = tag === "link";
+    node.fetchPriority = priority;
+    if (css) {
+      node.rel = "stylesheet";
+      node.href = url;
+      node.dataset.geocitiesCss = "true";
     } else {
-      callback();
+      node.src = url;
+      node.dataset.geocitiesJs = "true";
     }
-  }
-
-  function loadGeoCitiesStyles() {
-    if (geoCssPromise) return geoCssPromise;
-    geoCssPromise = new Promise(function (resolve) {
-      var existing = document.querySelector("link[data-geocities-css]");
-      if (existing) {
-        if (existing.sheet) {
-          resolve();
-        } else {
-          existing.addEventListener("load", resolve, { once: true });
-          existing.addEventListener("error", resolve, { once: true });
-        }
-        return;
-      }
-
-      var link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = GEO_CSS_HREF;
-      link.setAttribute("data-geocities-css", "true");
-      link.addEventListener("load", resolve, { once: true });
-      link.addEventListener("error", resolve, { once: true });
-
-      var anchor = document.querySelector('link[href*="style.css"]');
-      if (anchor) {
-        anchor.insertAdjacentElement("afterend", link);
-      } else {
-        document.head.appendChild(link);
-      }
-    });
-    return geoCssPromise;
-  }
-
-  function loadGeoCitiesScript() {
-    if (geoJsPromise) return geoJsPromise;
-    geoJsPromise = new Promise(function (resolve, reject) {
-      var existing = document.querySelector("script[data-geocities-js]");
-      if (existing) {
-        if (existing.getAttribute("data-loaded") === "true") {
-          geoScriptReady = true;
-          resolve();
-        } else {
-          existing.addEventListener(
-            "load",
-            function () {
-              geoScriptReady = true;
-              resolve();
-            },
-            { once: true }
-          );
-          existing.addEventListener("error", reject, { once: true });
-        }
-        return;
-      }
-
-      var script = document.createElement("script");
-      script.src = GEO_JS_HREF;
-      script.setAttribute("data-geocities-js", "true");
-      script.addEventListener(
-        "load",
-        function () {
-          geoScriptReady = true;
-          script.setAttribute("data-loaded", "true");
-          resolve();
-        },
-        { once: true }
-      );
-      script.addEventListener("error", reject, { once: true });
-      document.head.appendChild(script);
-    });
-    return geoJsPromise;
-  }
-
-  function loadGeoCitiesAssets() {
-    loadGeoCitiesStyles();
     return new Promise(function (resolve, reject) {
-      onReady(function () {
-        loadGeoCitiesScript().then(resolve).catch(reject);
-      });
+      var timer = setTimeout(failed, 5000);
+      function failed() {
+        clearTimeout(timer);
+        node.remove();
+        reject(new Error("GeoCities asset unavailable"));
+      }
+      node.onerror = failed;
+      node.onload = function () {
+        clearTimeout(timer);
+        if (!css && !window.applyGeoCities) return failed();
+        resolve();
+      };
+      document.head.appendChild(node);
     });
+  }
+
+  function loadStyles(priority) {
+    if (!styles) styles = resource("link", GEO_CSS_HREF, priority)
+      .catch(function (err) { styles = null; throw err; });
+    return styles;
+  }
+
+  function prepare(priority) {
+    if (!behavior) behavior = resource("script", GEO_JS_HREF, priority)
+      .catch(function (err) { behavior = null; throw err; });
+    return Promise.all([loadStyles(priority), behavior]);
   }
 
   var t = null, geocitiesEnabled = false;
@@ -135,31 +86,59 @@
 
   if (geocitiesEnabled) {
     document.documentElement.setAttribute("data-geocities", "true");
-    loadGeoCitiesStyles();
-    loadGeoCitiesAssets().catch(function () {});
+    loadStyles("high").catch(function () {});
   }
 
-  onReady(function () {
+  function bindToggle() {
     var toggle = document.querySelector(".geocities-toggle");
     if (!toggle) return;
+    var wanted = geocitiesEnabled;
+    var revision = 0;
+    var label = toggle.getAttribute("aria-label");
 
-    toggle.setAttribute("aria-pressed", String(geocitiesEnabled));
+    function apply(next) {
+      toggle.removeAttribute("aria-busy");
+      toggle.setAttribute("aria-pressed", String(next));
+      toggle.setAttribute("aria-label", label);
+      if (window.applyGeoCities) window.applyGeoCities(next);
+      else document.documentElement.removeAttribute("data-geocities");
+      try { localStorage.setItem(GEO_KEY, String(next)); } catch (e) {}
+    }
 
-    toggle.addEventListener(
-      "click",
-      function (event) {
-        if (geoScriptReady) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        loadGeoCitiesAssets()
-          .then(function () {
-            toggle.click();
-          })
-          .catch(function () {});
-      },
-      { capture: true }
-    );
-  });
+    function change(next) {
+      wanted = next;
+      var request = ++revision;
+      if (!next) return apply(false);
+      toggle.setAttribute("aria-busy", "true");
+      prepare("high").then(function () {
+        if (revision === request) apply(true);
+      }).catch(function () {
+        if (revision !== request) return;
+        wanted = false;
+        apply(false);
+        toggle.setAttribute("aria-label", "GeoCities unavailable. Tap to retry.");
+      });
+    }
 
-  window.loadGeoCitiesAssets = loadGeoCitiesAssets;
+    toggle.setAttribute("aria-pressed", String(wanted));
+    toggle.addEventListener("click", function () { change(!wanted); });
+    if (wanted) change(true);
+
+    function warm() { prepare("low").catch(function () {}); }
+    toggle.addEventListener("pointerenter", warm, { once: true });
+    toggle.addEventListener("focus", warm, { once: true });
+    var conn = navigator.connection;
+    if (!wanted &&
+        !(conn && (conn.saveData || /2g|3g/.test(conn.effectiveType))) &&
+        !matchMedia("(prefers-reduced-data: reduce)").matches) {
+      window.addEventListener("load", function () {
+        if ("requestIdleCallback" in window) window.requestIdleCallback(warm);
+        else setTimeout(warm, 150);
+      }, { once: true });
+    }
+    window.loadGeoCitiesAssets = prepare;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindToggle, { once: true });
+  } else bindToggle();
 })();

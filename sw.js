@@ -15,7 +15,7 @@
  *     network - the worker never intercepts them.
  * Bump CACHE on every deploy so the activate step purges the previous cache.
  */
-var CACHE = 'mnk-cache-v15';
+var CACHE = 'mnk-cache-v16';
 var PRETTY = {
     '/thoughts': '/thoughts.html',
     '/projects': '/projects.html',

@@ -279,3 +279,23 @@ test('stalled sources time out and retry restores projects', async ({ page }, in
     release();
   }
 });
+
+test('a second tap cancels a pending GeoCities switch and a later tap works', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/geocities.js?v=*', async route => { await held; await route.continue(); });
+  await page.goto('/');
+  const toggle = page.locator('.geocities-toggle');
+  try {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-busy', 'true');
+    await toggle.click();
+  } finally {
+    release();
+  }
+  await page.waitForFunction(() => typeof window.applyGeoCities === 'function');
+  await expect(page.locator('.gc-construction-banner')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.locator('.gc-construction-banner')).toHaveCount(1);
+});
