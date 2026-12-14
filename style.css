@@ -2489,6 +2489,24 @@ main a:not([class]):hover {
     .thought-entry { padding-inline: 0.25rem; }
 }
 
+/* Short phone landscape, including the Duo cover display. */
+@media (orientation: landscape) and (max-height: 500px) {
+    header { padding-bottom: 1rem; }
+    header .site-nav { margin-top: 0.25rem; }
+    #about { padding-block: 1.25rem; }
+    .about-text h2 { line-height: 1.25; margin-bottom: 0.5rem; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 719px) {
+    .about-grid { grid-template-columns: 5rem minmax(0, 1fr); }
+    .about-text h2 { margin-bottom: 0; }
+    .about-text > p:first-of-type { margin-top: 1rem; }
+}
+
+@media (hover: none) {
+    .cmdk-launcher-key { display: none; }
+}
+
 .scorpius-moon {
     margin-top: 0.5rem !important;
     font-size: 0.9rem !important;

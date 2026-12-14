@@ -181,6 +181,15 @@ test('intro starts in the first screen and primary navigation fits one row', asy
   expect(new Set(rows).size).toBe(1);
   const intro = await page.locator('.about-text > p').first().boundingBox();
   expect(intro.y + 24).toBeLessThan(page.viewportSize().height);
+
+  // Rotate the Pro Max and Duo cover while the page is open.
+  const { width, height } = page.viewportSize();
+  if (width === 440 || width === 466) {
+    await page.setViewportSize({ width: height, height: width });
+    const rotated = await page.locator('.about-text > p').first().boundingBox();
+    expect(rotated.y + 24).toBeLessThan(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(height);
+  }
 });
 
 test('search fits a shortened viewport and can be dismissed by touch', async ({ page }) => {
