@@ -54,88 +54,72 @@
     });
 })();
 
-// Header visibility: pause the animated gradient off-screen, and slide in the
-// mini nav when the reader scrolls back up on a long page.
+// Keep quick navigation available whenever the full header is out of view.
 (function () {
     var header = document.getElementById('site-header');
     if (!header || !('IntersectionObserver' in window)) return;
     var mini = header.querySelector('.mini-nav');
-    var headerVisible = true;
-    var shown = false;
-    var lastY = window.scrollY;
-    var ticking = false;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var visible = true;
 
-    function setShown(next) {
-        if (!mini || next === shown) return;
-        // Keep the bar up while keyboard focus is inside it.
-        if (!next && mini.contains(document.activeElement)) return;
-        shown = next;
-        mini.classList.toggle('is-shown', next);
-        if (next) {
-            mini.removeAttribute('inert');
-            mini.removeAttribute('aria-hidden');
-        } else {
-            mini.setAttribute('inert', '');
-            mini.setAttribute('aria-hidden', 'true');
-        }
+    function syncBar() {
+        if (!mini) return;
+        var show = !visible || mini.contains(document.activeElement);
+        mini.classList.toggle('is-shown', show);
+        mini.toggleAttribute('inert', !show);
+        if (show) mini.removeAttribute('aria-hidden');
+        else mini.setAttribute('aria-hidden', 'true');
     }
 
     new IntersectionObserver(function (entries) {
-        headerVisible = entries[0].isIntersecting;
-        header.classList.toggle('is-offscreen', !headerVisible);
-        if (headerVisible) setShown(false);
+        visible = entries[entries.length - 1].isIntersecting;
+        header.classList.toggle('is-offscreen', !visible);
+        syncBar();
     }).observe(header);
 
     if (!mini) return;
-
-    function onScroll() {
-        ticking = false;
-        var y = window.scrollY;
-        var dy = y - lastY;
-        lastY = y;
-        if (headerVisible) return setShown(false);
-        if (dy < -6) setShown(true);
-        else if (dy > 6) setShown(false);
-    }
-    window.addEventListener('scroll', function () {
-        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-    }, { passive: true });
-
+    mini.addEventListener('focusout', function () { requestAnimationFrame(syncBar); });
     var top = mini.querySelector('.mini-nav__top');
     if (top) {
         top.addEventListener('click', function (e) {
             e.preventDefault();
             var main = document.getElementById('main');
             if (main) main.focus({ preventScroll: true });
-            setShown(false);
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
         });
     }
 })();
 
-// Typing Effect (respects prefers-reduced-motion)
-var typingEl = document.getElementById('typing-effect');
-if (typingEl) {
-    var typingText = "Turning problems into solutions, framing memories, and dad 24/7.";
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        typingEl.textContent = typingText;
-    } else {
-        typingEl.innerHTML = '<span class="visually-hidden"></span><span class="typing-ghost" aria-hidden="true"></span><span class="typing-live" aria-hidden="true"></span>';
-        typingEl.children[0].textContent = typingText;
-        typingEl.children[1].textContent = typingText;
-        var typingLive = typingEl.children[2];
-        var index = 0;
-        function type() {
-            if (index < typingText.length) {
-                typingLive.textContent += typingText.charAt(index);
-                index++;
-                setTimeout(type, 100);
-            }
+// The complete tagline ships in the HTML. Never restart the effect if a
+// slow script let the fallback appear first, or when returning in this tab.
+(function () {
+    var el = document.getElementById('typing-effect');
+    if (!el || !document.documentElement.classList.contains('intro-pending')) return;
+    document.documentElement.classList.remove('intro-pending');
+    var text = el.textContent;
+    var start = performance.now();
+    if (start > 350) return;
+    var ghost = document.createElement('span');
+    ghost.className = 'typing-ghost';
+    ghost.textContent = text;
+    var live = document.createElement('span');
+    live.className = 'typing-live';
+    live.setAttribute('aria-hidden', 'true');
+    var label = document.createElement('span');
+    label.className = 'visually-hidden';
+    label.textContent = text;
+    el.replaceChildren(label, ghost, live);
+    function type(now) {
+        var progress = Math.min(1, (now - start) / 850);
+        if (progress >= 1) {
+            el.textContent = text;
+            return;
         }
-        type();
+        live.textContent = text.slice(0, 1 + Math.floor(progress * text.length));
+        requestAnimationFrame(type);
     }
-}
+    type(start);
+})();
 
 // --- Dynamic GitHub Projects ---
 (function () {
@@ -909,10 +893,24 @@ if (typingEl) {
     });
 })();
 
+// A slow analytics host must not hold up deferred scripts or the load event.
+// The rolling Rybbit endpoint is restricted by the site's script-src policy.
+window.addEventListener('load', function () {
+    var analytics = document.createElement('script');
+    analytics.src = 'https://analytics.manaiakalani.info/api/script.js';
+    analytics.dataset.siteId = 'c24b6c864956';
+    analytics.setAttribute('async', '');
+    analytics.setAttribute('fetchpriority', 'low');
+    document.head.appendChild(analytics);
+    analytics.addEventListener('load', function () {
+        window.dispatchEvent(new Event('mnk:analytics-ready'));
+    });
+}, { once: true });
+
 // --- Register the service worker for offline support (all pages) ---
 (function () {
     if (!('serviceWorker' in navigator)) return;
-    window.addEventListener('load', function () {
+    window.addEventListener('DOMContentLoaded', function () {
         navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
             .catch(function () { /* offline support simply unavailable */ });
     });

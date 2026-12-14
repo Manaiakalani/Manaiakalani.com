@@ -15,7 +15,7 @@
  *     network - the worker never intercepts them.
  * Bump CACHE on every deploy so the activate step purges the previous cache.
  */
-var CACHE = 'mnk-cache-v13';
+var CACHE = 'mnk-cache-v14';
 var PRETTY = {
     '/thoughts': '/thoughts.html',
     '/projects': '/projects.html',
@@ -32,6 +32,11 @@ function isDocPath(pathname) {
     return Object.prototype.hasOwnProperty.call(PRETTY, pathname);
 }
 function htmlTwin(pathname) {
+    // Canonical pages are cached once. Old .html bookmarks still work offline.
+    if (pathname.endsWith('.html')) {
+        var pretty = pathname.slice(0, -5);
+        if (PRETTY[pretty] === pathname || THOUGHT_PAGE.test(pretty)) return pretty;
+    }
     if (THOUGHT_PAGE.test(pathname)) return pathname + '.html';
     return PRETTY[pathname] || pathname;
 }
@@ -39,12 +44,12 @@ function htmlTwin(pathname) {
 // the rest are best-effort niceties.
 var CORE_ESSENTIAL = ['/', '/404.html'];
 var CORE_EXTRA = [
-    '/projects', '/projects.html',
-    '/thoughts', '/thoughts.html',
-    '/uses', '/uses.html',
-    '/colophon', '/colophon.html',
-    '/guestbook', '/guestbook.html',
-    '/now', '/now.html',
+    '/projects',
+    '/thoughts',
+    '/uses',
+    '/colophon',
+    '/guestbook',
+    '/now',
     '/humans.txt',
     '/llms.txt',
     '/badge-88x31.png',
@@ -74,6 +79,10 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
+    // Start the document request in parallel with a cold worker startup.
+    if (self.registration.navigationPreload) {
+        event.waitUntil(self.registration.navigationPreload.enable().catch(function () {}));
+    }
     event.waitUntil(
         caches.keys().then(function (keys) {
             return Promise.all(keys.map(function (key) {
@@ -99,8 +108,11 @@ self.addEventListener('fetch', function (event) {
         isDocPath(url.pathname);
 
     if (isDoc) {
+        var response = Promise.resolve(event.preloadResponse)
+            .catch(function () { return null; })
+            .then(function (preload) { return preload || fetch(req); });
         event.respondWith(
-            fetch(req).then(function (res) {
+            response.then(function (res) {
                 if (res && res.status === 200 && res.type === 'basic') {
                     var copy = res.clone();
                     event.waitUntil(caches.open(CACHE).then(function (cache) {

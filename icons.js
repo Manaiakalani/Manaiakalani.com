@@ -273,6 +273,7 @@
         var nodes = scope.querySelectorAll ? scope.querySelectorAll('[data-icon]') : [];
         for (var i = 0; i < nodes.length; i++) {
             var el = nodes[i];
+            if (el.firstElementChild) continue; // Already rendered at build time.
             var markup = svg(el.getAttribute('data-icon'));
             if (markup) el.innerHTML = markup;
         }

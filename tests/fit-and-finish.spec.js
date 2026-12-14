@@ -414,7 +414,7 @@ test('index: analytics script is present and configured correctly', async ({ pag
     'src',
     'https://analytics.manaiakalani.info/api/script.js'
   );
-  await expect(analyticsScript).toHaveAttribute('defer', '');
+  await expect(analyticsScript).toHaveAttribute('async', '');
   await expect(analyticsScript).toHaveAttribute('data-site-id', 'c24b6c864956');
 });
 

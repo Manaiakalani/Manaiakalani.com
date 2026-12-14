@@ -869,6 +869,15 @@ html:not([data-geocities="true"]) .footer-visits {
     font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
 }
 
+.intro-pending #typing-effect {
+    animation: intro-wait 350ms step-end;
+}
+
+@keyframes intro-wait {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
 .typing-ghost,
 .typing-live {
     grid-area: 1 / 1;
@@ -1572,13 +1581,16 @@ a.building-card:focus-visible {
     box-shadow: 0 0 0 3px var(--focus-ring-shadow);
 }
 
-/* View Transition names for stable elements */
-header {
-    view-transition-name: site-header;
+/* Keep the fixed navigation in the viewport stacking context. A named
+   header transition would group it behind transformed cards and images. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 90ms;
 }
 
-footer {
-    view-transition-name: site-footer;
+html {
+    scroll-padding-top: calc(var(--touch) + env(safe-area-inset-top, 0px) + 0.5rem);
 }
 
 /* Uses page */
@@ -2569,8 +2581,7 @@ main a:not([class]):hover {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mini nav: slim bar that slides in on scroll-up once the header is   */
-/* out of view (long Thoughts/Projects pages). script.js toggles it.   */
+/* Compact navigation stays up while the full header is off screen.    */
 /* ------------------------------------------------------------------ */
 .mini-nav {
     position: fixed;
@@ -2581,21 +2592,19 @@ main a:not([class]):hover {
     justify-content: center;
     gap: 0.15rem 0.4rem;
     padding: env(safe-area-inset-top, 0px) max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+    background: var(--bg-primary);
     border-bottom: 1px solid rgba(128, 128, 128, 0.2);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
-    backdrop-filter: saturate(1.4) blur(12px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     transform: translateY(-110%);
     visibility: hidden;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.25s;
+    transition: transform 100ms ease-out, visibility 0s linear 100ms;
     font-family: var(--font-display);
 }
 
 .mini-nav.is-shown {
     transform: none;
     visibility: visible;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    transition: transform 100ms ease-out, visibility 0s;
 }
 
 .mini-nav a {

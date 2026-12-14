@@ -53,7 +53,7 @@
     <!-- Self-hosted Doto: preload the latin subset used above the fold -->
     <link rel="preload" href="/fonts/doto-latin.woff2" as="font" type="font/woff2" crossorigin />
     <!-- External CSS -->
-    <link rel="stylesheet" href="style.css?v=3388731e" />
+    <link rel="stylesheet" href="style.css?v=0c2da9f4" />
 
     <!-- RSS Feed -->
     <link rel="alternate" type="application/atom+xml" title="Thoughts | Maximilian Stein" href="/feed.xml" />
@@ -62,7 +62,7 @@
     <link rel="manifest" href="/manifest.json" />
 
     <!-- Prevent flash: apply saved theme/geocities before paint -->
-    <script src="boot.js?v=66ae0b80"></script>
+    <script src="boot.js?v=f28d0e2d"></script>
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -108,23 +108,11 @@
       }
     </script>
 
-    <!-- Analytics - self-hosted Rybbit on our own subdomain. Deliberately no
-         SRI: /api/script.js is a rolling endpoint that changes whenever the
-         instance is upgraded, so a pinned hash would silently break analytics
-         on every upgrade. The endpoint does send Access-Control-Allow-Origin
-         when a request carries an Origin header, so a crossorigin pair would in
-         fact work - the reason is update cadence, not CORS. CSP script-src pins
-         the origin instead. -->
-    <script
-      src="https://analytics.manaiakalani.info/api/script.js"
-      data-site-id="c24b6c864956"
-      defer
-    ></script>
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
     <!-- Header Section -->
-    <header id="site-header" data-variant="home" data-injected="true"><div class="container"><h1>MANAIAKALANI</h1><p class="header-subtitle">Aloha, I'm Maximilian (Manaiakalani) Stein</p><p class="header-hook"><button type="button" class="scorpius-trigger" aria-expanded="false" aria-controls="scorpius-sky"><em>Manaiakalani is Maui's fishhook, the Hawaiian name for Scorpius.</em></button></p><p id="typing-effect"></p><nav class="site-nav" aria-label="Main"><a href="/">About</a><a href="/thoughts">Thoughts</a><a href="/projects">Projects</a><a href="/uses">Uses</a></nav></div><nav class="mini-nav" aria-label="Quick" aria-hidden="true" inert><a href="#main" class="mini-nav__top"><span class="mini-nav__arrow" aria-hidden="true">↑</span><span class="mini-nav__top-label">Top</span></a><a href="/">About</a><a href="/thoughts">Thoughts</a><a href="/projects">Projects</a><a href="/uses">Uses</a></nav><button class="theme-toggle" aria-label="Toggle dark mode"><span class="theme-icon theme-icon--moon" data-icon="moon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14.6 2.4A9.8 9.8 0 1 0 21.6 15.2 7.9 7.9 0 0 1 14.6 2.4Z"/></svg></span><span class="theme-icon theme-icon--sun" data-icon="sun"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11 1.2h2v3.6h-2zM11 19.2h2v3.6h-2zM1.2 11h3.6v2H1.2zm17.99 0H22.8v2h-3.61zM4.22 3.16 5.64 1.75l2.55 2.55-1.42 1.41zM15.81 16.29l2.55 2.55-1.41 1.42-2.55-2.55zM3.16 19.78l1.41 1.41 2.55-2.55-1.41-1.41zM16.29 8.19l2.55-2.55 1.42 1.41-2.55 2.55z"/><circle fill="currentColor" cx="12" cy="12" r="4.7"/></svg></span></button><button class="geocities-toggle" aria-label="Toggle GeoCities mode" title="Welcome to 1997!"><span class="gc-icon" data-icon="geocities"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2.1a9.9 9.9 0 1 1 0 19.8 9.9 9.9 0 0 1 0-19.8Zm0 1.8a8.1 8.1 0 1 0 0 16.2 8.1 8.1 0 0 0 0-16.2Zm-6.4 7.3h12.8v1.6H5.6Zm6.4-5.4c1.5 1.9 2.4 4.2 2.4 6.6s-.9 4.7-2.4 6.6C10.5 15.7 9.6 13.4 9.6 11s.9-4.7 2.4-6.6Z"/></svg></span></button></header>
+    <header id="site-header" data-variant="home" data-injected="true"><div class="container"><h1>MANAIAKALANI</h1><p class="header-subtitle">Aloha, I'm Maximilian (Manaiakalani) Stein</p><p class="header-hook"><button type="button" class="scorpius-trigger" aria-expanded="false" aria-controls="scorpius-sky"><em>Manaiakalani is Maui's fishhook, the Hawaiian name for Scorpius.</em></button></p><p id="typing-effect">Turning problems into solutions, framing memories, and dad 24/7.</p><nav class="site-nav" aria-label="Main"><a href="/">About</a><a href="/thoughts">Thoughts</a><a href="/projects">Projects</a><a href="/uses">Uses</a></nav></div><nav class="mini-nav" aria-label="Quick" aria-hidden="true" inert><a href="#main" class="mini-nav__top"><span class="mini-nav__arrow" aria-hidden="true">↑</span><span class="mini-nav__top-label">Top</span></a><a href="/">About</a><a href="/thoughts">Thoughts</a><a href="/projects">Projects</a><a href="/uses">Uses</a></nav><button class="theme-toggle" aria-label="Toggle dark mode"><span class="theme-icon theme-icon--moon" data-icon="moon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14.6 2.4A9.8 9.8 0 1 0 21.6 15.2 7.9 7.9 0 0 1 14.6 2.4Z"/></svg></span><span class="theme-icon theme-icon--sun" data-icon="sun"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11 1.2h2v3.6h-2zM11 19.2h2v3.6h-2zM1.2 11h3.6v2H1.2zm17.99 0H22.8v2h-3.61zM4.22 3.16 5.64 1.75l2.55 2.55-1.42 1.41zM15.81 16.29l2.55 2.55-1.41 1.42-2.55-2.55zM3.16 19.78l1.41 1.41 2.55-2.55-1.41-1.41zM16.29 8.19l2.55-2.55 1.42 1.41-2.55 2.55z"/><circle fill="currentColor" cx="12" cy="12" r="4.7"/></svg></span></button><button class="geocities-toggle" aria-label="Toggle GeoCities mode" title="Welcome to 1997!"><span class="gc-icon" data-icon="geocities"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2.1a9.9 9.9 0 1 1 0 19.8 9.9 9.9 0 0 1 0-19.8Zm0 1.8a8.1 8.1 0 1 0 0 16.2 8.1 8.1 0 0 0 0-16.2Zm-6.4 7.3h12.8v1.6H5.6Zm6.4-5.4c1.5 1.9 2.4 4.2 2.4 6.6s-.9 4.7-2.4 6.6C10.5 15.7 9.6 13.4 9.6 11s.9-4.7 2.4-6.6Z"/></svg></span></button></header>
 
     <main id="main" tabindex="-1">
       <div id="projects-status" class="visually-hidden" role="status" aria-live="polite"></div>
@@ -210,10 +198,10 @@
     </footer>
 
     <!-- External JavaScript -->
-    <script defer src="icons.js?v=8e859fc3"></script>
-    <script defer src="components.js?v=c7a57b88"></script>
+    <script defer src="icons.js?v=9e89f5b7"></script>
+    <script defer src="components.js?v=73e08f34"></script>
     <script defer src="guestbook.js?v=97c19949"></script>
-    <script defer src="script.js?v=5904f2d8"></script>
+    <script defer src="script.js?v=7eba8db7"></script>
 
     <!-- ASCII Cube -->
     <script type="importmap">
@@ -238,6 +226,6 @@
     }
     </script>
     <script defer src="command-palette.js?v=4016d1fd"></script>
-    <script type="module" src="web-vitals-report.js?v=f5a0338b"></script>
+    <script type="module" src="web-vitals-report.js?v=94858ec3"></script>
   </body>
 </html>
