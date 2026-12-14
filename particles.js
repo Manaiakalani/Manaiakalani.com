@@ -170,7 +170,7 @@ function loadImage(url) {
   });
 }
 
-export async function initParticles(canvas, { imageUrl = '/portrait-beads.webp' } = {}) {
+export async function initParticles(canvas, { imageUrl = '/portrait-beads.webp', ready } = {}) {
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) throw new Error('webgl unavailable');
 
@@ -273,6 +273,7 @@ export async function initParticles(canvas, { imageUrl = '/portrait-beads.webp' 
     gl.uniform1f(U.uRainbow, rainbow);
     gl.uniform1f(U.uTime, time);
     gl.drawArrays(gl.POINTS, 0, N);
+    if (ready && clock >= 0.9) { ready(); ready = null; }
   }
 
   function frame(now) {

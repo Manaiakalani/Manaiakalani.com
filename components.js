@@ -113,7 +113,7 @@
         var moduleScript = document.createElement('script');
         moduleScript.type = 'module';
         moduleScript.dataset.cubeLoader = 'true';
-        moduleScript.src = '/cube-loader.js?v=7610efe0';
+        moduleScript.src = '/cube-loader.js?v=52d3a798';
         document.body.appendChild(moduleScript);
     }
 

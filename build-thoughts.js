@@ -266,7 +266,7 @@ const anchor = lines.findIndex((l) => l.includes('"route": "/now", "rewrite": "/
 if (anchor < 0) throw new Error('staticwebapp.config.json: /now rewrite not found');
 const routeLines = thoughts.flatMap((t) => [
   '    { "route": "' + permalink(t) + '.html", "redirect": "' + permalink(t) + '", "statusCode": 301 },',
-  '    { "route": "' + permalink(t) + '", "rewrite": "' + permalink(t) + '.html" },'
+  '    { "route": "' + permalink(t) + '", "rewrite": "' + permalink(t) + '.html", "headers": { "Cache-Control": "public, max-age=30, must-revalidate, no-transform" } },'
 ]);
 lines.splice(anchor + 1, 0, ...routeLines);
 const nextCfg = lines.join('\n');

@@ -15,7 +15,7 @@
  *     network - the worker never intercepts them.
  * Bump CACHE on every deploy so the activate step purges the previous cache.
  */
-var CACHE = 'mnk-cache-v14';
+var CACHE = 'mnk-cache-v16';
 var PRETTY = {
     '/thoughts': '/thoughts.html',
     '/projects': '/projects.html',
@@ -53,6 +53,7 @@ var CORE_EXTRA = [
     '/humans.txt',
     '/llms.txt',
     '/badge-88x31.png',
+    '/cube-poster.svg',
     '/manifest.json',
     '/icon-192.png',
     '/icon-512.png',

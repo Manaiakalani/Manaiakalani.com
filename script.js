@@ -110,7 +110,7 @@
     label.textContent = text;
     el.replaceChildren(label, ghost, live);
     function type(now) {
-        var progress = Math.min(1, (now - start) / 850);
+        var progress = Math.min(1, (now - start) / 2500);
         if (progress >= 1) {
             el.textContent = text;
             return;
@@ -302,11 +302,12 @@
             }
         }
         if (container) {
+            var heading = document.getElementById('this-month') ? 'h2' : 'h3';
             var hammer = (typeof mnkIcon === 'function') ? mnkIcon('hammer') : '';
             container.innerHTML =
                 '<a href="' + escapeHtml(repo.html_url) + '" target="_blank" rel="noopener noreferrer" class="building-card">' +
                 '<span class="building-label">' + hammer + ' Currently building</span>' +
-                '<h3>' + escapeHtml(repo.name) + '</h3>' +
+                '<' + heading + '>' + escapeHtml(repo.name) + '</' + heading + '>' +
                 desc +
                 updatedHtml +
                 '</a>';
@@ -369,6 +370,7 @@
         });
         var buildingContainer = document.getElementById('currently-building');
         var buildingSection = buildingContainer && buildingContainer.closest('.currently-building-teaser');
+        if (buildingContainer) buildingContainer.setAttribute('aria-busy', 'false');
         if (buildingSection) buildingSection.hidden = true;
         announceProjects(announcement || 'Projects could not be loaded right now. Visit github.com/Manaiakalani to view them.');
     }
@@ -407,10 +409,21 @@
             renderCurrentlyBuilding(normalized);
         }
 
+        // One budget for the proxy and all GitHub pages, including JSON bodies.
+        var deadline = Date.now() + 5500;
+        function request(url, limit, read) {
+            var controller = new AbortController();
+            var remaining = Math.min(limit, deadline - Date.now());
+            if (remaining <= 0) return Promise.reject(new Error('Project request timed out'));
+            var timer = setTimeout(function () { controller.abort(); }, remaining);
+            return fetch(url, { headers: { accept: 'application/json' }, signal: controller.signal })
+                .then(read)
+                .finally(function () { clearTimeout(timer); });
+        }
+
         function fetchFromProxy() {
             if (typeof fetch !== 'function') return Promise.resolve([]);
-            return fetch('/api/repos', { headers: { accept: 'application/json' } })
-                .then(function (res) { return res.ok ? res.json() : null; })
+            return request('/api/repos', 2000, function (res) { return res.ok ? res.json() : null; })
                 .then(function (data) {
                     var list = data && (Array.isArray(data.repos) ? data.repos : Array.isArray(data) ? data : []);
                     return normalizeRepos(list);
@@ -422,21 +435,20 @@
         var MAX_PAGES = 10; // safety cap (10 * per_page=100 = 1,000 repos); guards against a malformed/cyclical Link header
         function fetchPage(url, pageNum) {
             if (pageNum > MAX_PAGES) return Promise.resolve();
-            return fetch(url)
-                .then(function (res) {
-                    if (res.status === 403 || res.status === 429) throw new Error('rate-limited');
-                    if (!res.ok) throw new Error('GitHub API returned ' + res.status);
-                    var linkHeader = res.headers.get('Link');
-                    var links = parseLinkHeader(linkHeader);
-                    return res.json().then(function (repos) {
-                        if (!Array.isArray(repos)) return;
-                        allRepos = allRepos.concat(repos);
-                        if (links.next) {
-                            // If a later page fails, we still use what we fetched so far
-                            return fetchPage(links.next, pageNum + 1).catch(function () {});
-                        }
-                    });
+            return request(url, 5500, function (res) {
+                if (res.status === 403 || res.status === 429) throw new Error('rate-limited');
+                if (!res.ok) throw new Error('GitHub API returned ' + res.status);
+                var linkHeader = res.headers.get('Link');
+                var links = parseLinkHeader(linkHeader);
+                return res.json().then(function (repos) {
+                    if (!Array.isArray(repos)) return;
+                    allRepos = allRepos.concat(repos);
+                    if (links.next) {
+                        // If a later page fails, we still use what we fetched so far
+                        return fetchPage(links.next, pageNum + 1).catch(function () {});
+                    }
                 });
+            });
         }
 
         function fetchFromGitHub() {
@@ -452,9 +464,24 @@
                 return;
             }
             var msg = err && err.message === 'rate-limited'
-                ? 'GitHub API rate limit reached. Projects will reload shortly. <a href="https://github.com/Manaiakalani" style="color:var(--accent)">View them directly</a>.'
-                : 'Projects are loading from GitHub; <a href="https://github.com/Manaiakalani" style="color:var(--accent)">view them directly</a>.';
-            showFallback(msg);
+                ? 'GitHub is limiting requests. Try again later.'
+                : 'Projects couldn’t load.';
+            showFallback(msg + ' <a href="https://github.com/Manaiakalani">View on GitHub</a>.');
+            var target = document.querySelector('#all-projects .projects-fallback, #featured-projects .projects-fallback');
+            if (target) {
+                var retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'projects-retry';
+                retry.textContent = 'Try again';
+                retry.addEventListener('click', function () {
+                    retry.disabled = true;
+                    retry.textContent = 'Retrying…';
+                    target.parentElement.setAttribute('aria-busy', 'true');
+                    announceProjects('Retrying projects.');
+                    loadRepos();
+                });
+                target.appendChild(retry);
+            }
         }
 
         fetchFromProxy()
@@ -654,6 +681,29 @@
     }
 })();
 
+// Acknowledge internal navigation at once. Leave navigation, history and
+// modified clicks to the browser, and clear feedback on back/forward restore.
+(function () {
+    var active, timer;
+    function clear() {
+        if (active) active.removeAttribute('data-navigating');
+        active = null;
+        clearTimeout(timer);
+    }
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin ||
+            a.pathname === location.pathname || !a.closest('nav, main, footer')) return;
+        clear();
+        active = a;
+        a.setAttribute('data-navigating', '');
+        timer = setTimeout(clear, 1800);
+    });
+    window.addEventListener('pagehide', clear);
+    window.addEventListener('pageshow', clear);
+})();
+
 // --- Prefetch internal pages on hover / focus / touch intent (all pages) ---
 (function () {
     var conn = navigator.connection;
@@ -662,6 +712,9 @@
         if (/(^|-)2g$/.test(conn.effectiveType || '')) return; // skip slow connections
     }
 
+    // Modern browsers already warm internal links via our speculation rules.
+    if (window.HTMLScriptElement && HTMLScriptElement.supports &&
+        HTMLScriptElement.supports('speculationrules') && document.querySelector('script[type="speculationrules"]')) return;
     var link = document.createElement('link');
     if (!(link.relList && link.relList.supports && link.relList.supports('prefetch'))) return;
 
@@ -671,7 +724,7 @@
         if (!a || a.target === '_blank' || a.hasAttribute('download')) return false;
         var url;
         try { url = new URL(a.href, location.href); } catch (e) { return false; }
-        if (url.origin !== location.origin) return false;          // external
+        if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return false;          // external
         if (url.pathname === location.pathname) return false;      // same page / hash
         if (/\.(css|js|png|jpe?g|webp|woff2|json|xml|txt|svg)$/i.test(url.pathname)) return false;
         return true;
@@ -682,7 +735,7 @@
         if (!a || !prefetchable(a)) return;
         var u = new URL(a.href, location.href);
         var href = u.origin + u.pathname + u.search; // drop hash so #a and #b de-dupe
-        if (seen[href]) return;
+        if (seen[href] || Object.keys(seen).length >= 6) return;
         seen[href] = true;
         var l = document.createElement('link');
         l.rel = 'prefetch';
@@ -892,20 +945,6 @@
         if (typeof window.openCommandPalette === 'function') window.openCommandPalette(q);
     });
 })();
-
-// A slow analytics host must not hold up deferred scripts or the load event.
-// The rolling Rybbit endpoint is restricted by the site's script-src policy.
-window.addEventListener('load', function () {
-    var analytics = document.createElement('script');
-    analytics.src = 'https://analytics.manaiakalani.info/api/script.js';
-    analytics.dataset.siteId = 'c24b6c864956';
-    analytics.setAttribute('async', '');
-    analytics.setAttribute('fetchpriority', 'low');
-    document.head.appendChild(analytics);
-    analytics.addEventListener('load', function () {
-        window.dispatchEvent(new Event('mnk:analytics-ready'));
-    });
-}, { once: true });
 
 // --- Register the service worker for offline support (all pages) ---
 (function () {

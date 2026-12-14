@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky" x2=".85" y2="1">
+      <stop stop-color="#ff9991"/><stop offset=".5" stop-color="#ffd47c"/><stop offset="1" stop-color="#89e6eb"/>
+    </linearGradient>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.5" fill="white"/>
+    </pattern>
+    <mask id="screen"><rect width="200" height="200" fill="url(#dots)"/></mask>
+  </defs>
+  <g mask="url(#screen)" fill="url(#sky)">
+    <path d="M100 12 182 56 100 99 18 56Z"/>
+    <path opacity=".75" d="M18 62 97 104V188L18 144Z"/>
+    <path opacity=".45" d="M182 62 103 104V188L182 144Z"/>
+  </g>
+</svg>

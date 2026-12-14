@@ -306,20 +306,16 @@ test('thoughts: search filters entries and shows no-results message', async ({ p
   const search = page.locator('#thought-search');
   await expect(search).toBeVisible();
 
+  const visible = page.locator('.thought-entry:visible');
+  const all = await page.locator('.thought-entry').count();
   await search.fill('GeoCities');
-  await page.waitForTimeout(300);
-  const visibleEntries = await page.locator('.thought-entry:visible').count();
-  expect(visibleEntries).toBe(1);
+  await expect(visible).toHaveCount(1);
 
   await search.fill('zzz-no-match-zzz');
-  await page.waitForTimeout(300);
   await expect(page.locator('#thoughts-no-results')).toBeVisible();
 
   await search.fill('');
-  await page.waitForTimeout(300);
-  const restored = await page.locator('.thought-entry:visible').count();
-  const all = await page.locator('.thought-entry').count();
-  expect(restored).toBe(all);
+  await expect(visible).toHaveCount(all);
 });
 
 test('thoughts: jump-to-entry nav lists all entries and navigates', async ({ page }) => {
@@ -396,26 +392,10 @@ test('geocities toggle deactivates cleanly', async ({ page }) => {
 
   await toggle.click();
   await expect(page.locator('.gc-construction-banner')).toBeVisible();
-  await toggle.click({ force: true });
+  await toggle.click();
 
   await expect(page.locator('.gc-construction-banner')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-geocities', 'true');
-});
-
-// ── Analytics script ──
-test('index: analytics script is present and configured correctly', async ({ page }) => {
-  await page.goto('/');
-  const analyticsScript = page.locator(
-    'script[src="https://analytics.manaiakalani.info/api/script.js"]'
-  );
-
-  await expect(analyticsScript).toHaveCount(1);
-  await expect(analyticsScript).toHaveAttribute(
-    'src',
-    'https://analytics.manaiakalani.info/api/script.js'
-  );
-  await expect(analyticsScript).toHaveAttribute('async', '');
-  await expect(analyticsScript).toHaveAttribute('data-site-id', 'c24b6c864956');
 });
 
 // ── Web Vitals script ──
@@ -719,13 +699,16 @@ test('projects: grid clears aria-busy after cards render', async ({ page }) => {
   await expect(page.locator('#all-projects')).toHaveAttribute('aria-busy', 'false');
 });
 
-// ── Analytics coverage on every page ──
-for (const path of ['/projects', '/thoughts', '/404.html']) {
-  test(`${path}: analytics script is present`, async ({ page }) => {
+// The analytics origin is paused. No request should be attempted.
+for (const path of ['/', '/projects', '/thoughts', '/uses', '/404.html']) {
+  test(path + ': analytics is paused', async ({ page }) => {
+    const attempts = [];
+    page.on('request', req => {
+      if (new URL(req.url()).hostname === 'analytics.manaiakalani.info') attempts.push(req.url());
+    });
     await page.goto(path);
-    const analytics = page.locator('script[src="https://analytics.manaiakalani.info/api/script.js"]');
-    await expect(analytics).toHaveCount(1);
-    await expect(analytics).toHaveAttribute('data-site-id', 'c24b6c864956');
+    await expect(page.locator('script[src*="analytics.manaiakalani.info"]')).toHaveCount(0);
+    expect(attempts).toEqual([]);
   });
 }
 
@@ -1135,7 +1118,15 @@ test('command palette: launcher is present on every page', async ({ page }) => {
 });
 
 // ── Prefetch on intent ──
-test('prefetch: hovering an internal link injects a document prefetch hint', async ({ page }) => {
+test('native speculation does not also inject duplicate prefetch links', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('script[type="speculationrules"]')).toHaveCount(1);
+  await page.locator('.site-nav a[href="/projects"]').hover();
+  await expect(page.locator('head link[rel="prefetch"]')).toHaveCount(0);
+});
+
+test('prefetch: fallback injects a document hint when speculation rules are unavailable', async ({ page }) => {
+  await page.addInitScript(() => { HTMLScriptElement.supports = () => false; });
   await page.goto('/');
   const link = page.locator('nav a[href="/projects"], nav a[href="/projects.html"]').first();
   await link.hover();

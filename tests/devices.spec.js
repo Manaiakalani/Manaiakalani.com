@@ -125,7 +125,9 @@ test.describe('single screen', () => {
   test('footer animation toggle: Cube / Swarm switch, persist, and meet 44px', async ({ page }) => {
     await page.goto('/');
     const sw = page.locator('.viz-switch');
-    await sw.scrollIntoViewIfNeeded();
+    const wrapper = page.locator('.cube-wrapper');
+    await wrapper.scrollIntoViewIfNeeded();
+    await expect(wrapper).toHaveAttribute('data-viz', 'cube');
     await expect(sw).toBeVisible();
     await expect(sw.locator('[aria-pressed="true"]')).toHaveText('Cube');
     for (const b of await sw.locator('button').all()) {
@@ -137,6 +139,8 @@ test.describe('single screen', () => {
     await expect(page.locator('#ascii-cube')).toHaveCount(1);
     expect(await page.evaluate(() => localStorage.getItem('mnk:footer-viz'))).toBe('swarm');
     await page.reload();
+    await wrapper.scrollIntoViewIfNeeded();
+    await expect(wrapper).toHaveAttribute('data-viz', 'swarm');
     await expect(page.locator('.viz-switch [aria-pressed="true"]')).toHaveText('Swarm');
   });
 
@@ -222,24 +226,76 @@ test('Uses ships every list icon in the HTML', async ({ request }) => {
   expect(html.match(/<span class="uses-icon"[^>]*><svg\b/g)).toHaveLength(icons.length);
 });
 
-test('a stalled analytics host cannot hold up navigation or controls', async ({ page }) => {
-  let release;
-  const pending = new Promise(resolve => { release = resolve; });
-  await page.route('**/analytics.manaiakalani.info/**', async route => {
-    await pending;
-    await route.abort();
+test('tagline completes and stays visible after a return visit', async ({ page }) => {
+  await page.goto('/');
+  const line = 'Turning problems into solutions, framing memories, and dad 24/7.';
+  await expect(page.locator('#typing-effect')).toHaveText(line, { timeout: 4500 });
+  await page.locator('.site-nav a[href="/uses"]').click();
+  await expect(page.locator('.uses-icon svg').first()).toBeVisible();
+  await page.locator('.cmdk-launcher').click();
+  await expect(page.locator('#cmdk-dialog')).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('.typing-live')).toHaveCount(0);
+  await expect(page.locator('#typing-effect')).toHaveText(line);
+});
+
+test('Now uses an h2 for the current project', async ({ page }) => {
+  await page.goto('/now');
+  await expect(page.locator('.building-card h2')).toBeVisible();
+});
+
+test('static cube remains visible if WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (name, ...args) {
+      return name.includes('webgl') ? null : original.call(this, name, ...args);
+    };
   });
+  await page.goto('/uses');
+  const wrapper = page.locator('.cube-wrapper');
+  const attempted = page.waitForRequest('**/vendor/three@*/build/three.module.min.js');
+  await wrapper.scrollIntoViewIfNeeded();
+  await attempted;
+  await expect(wrapper).toHaveCSS('background-image', /cube-poster/);
+  await expect(page.locator('.viz-switch')).toBeHidden();
+});
+
+test('stalled sources time out and retry restores projects', async ({ page }, info) => {
+  test.skip(!['desktop', 'iphone-duo-outer'].includes(info.project.name), 'check one desktop and phone');
+  let release;
+  const stalled = new Promise(resolve => { release = resolve; });
+  const hold = async route => { await stalled; await route.abort().catch(() => {}); };
+  await page.route('**/api/repos', hold);
+  await page.route('**/api.github.com/**', hold);
   try {
-    const analytics = page.waitForRequest('**/analytics.manaiakalani.info/**');
-    await page.goto('/');
-    await analytics;
-    const line = 'Turning problems into solutions, framing memories, and dad 24/7.';
-    await expect(page.locator('#typing-effect')).toHaveText(line, { timeout: 2500 });
-    await page.locator('.site-nav a[href="/uses"]').click();
-    await expect(page.locator('.uses-icon svg').first()).toBeVisible();
-    await page.locator('.cmdk-launcher').click();
-    await expect(page.locator('#cmdk-dialog')).toBeVisible();
+    await page.goto('/projects');
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible({ timeout: 7500 });
+    await expect(page.locator('#all-projects')).toHaveAttribute('aria-busy', 'false');
+    await page.route('**/api/repos', route => route.fulfill({ json: { repos: MOCK_REPOS } }));
+    await retry.click();
+    await expect(page.locator('#all-projects .project-card')).toHaveCount(MOCK_REPOS.length);
   } finally {
     release();
   }
+});
+
+test('a second tap cancels a pending GeoCities switch and a later tap works', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/geocities.js?v=*', async route => { await held; await route.continue(); });
+  await page.goto('/');
+  const toggle = page.locator('.geocities-toggle');
+  try {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-busy', 'true');
+    await toggle.click();
+  } finally {
+    release();
+  }
+  await page.waitForFunction(() => typeof window.applyGeoCities === 'function');
+  await expect(page.locator('.gc-construction-banner')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.locator('.gc-construction-banner')).toHaveCount(1);
 });

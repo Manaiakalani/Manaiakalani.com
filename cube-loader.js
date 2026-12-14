@@ -1,119 +1,100 @@
-const MODES = ["cube", "swarm"];
-const STORE_KEY = "mnk:footer-viz";
-
+const modes = ["cube", "swarm"];
+const key = "mnk:footer-viz";
 let canvas = document.getElementById("ascii-cube");
-const wrapper = canvas && canvas.parentElement;
+const wrapper = canvas?.parentElement;
 const switcher = document.querySelector(".viz-switch");
+const saveData = navigator.connection?.saveData || matchMedia("(prefers-reduced-data: reduce)").matches;
+const engines = {
+  cube: (el, ready) => import("/cube.js?v=2a4928e8").then(({ initCube }) =>
+    initCube(el, "/cube-texture.webp?v=c61215e5", ready)),
+  swarm: (el, ready) => import("/particles.js?v=d64c00ff").then(({ initParticles }) =>
+    initParticles(el, { imageUrl: "/portrait-beads.webp?v=edb3c469", ready }))
+};
 
-// Data saver: the footer animation pulls three.js from a CDN purely for decoration. Skip
-// it (and its empty box) when the visitor has asked to save data.
-const saveData =
-  (navigator.connection && navigator.connection.saveData === true) ||
-  (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches);
-
-if (canvas && saveData) {
-  wrapper.hidden = true;
-}
-
-function readMode() {
+if (wrapper && switcher && !saveData) {
+  let mode = "cube";
   try {
-    const m = localStorage.getItem(STORE_KEY);
-    if (MODES.includes(m)) return m;
-  } catch (e) {}
-  return "cube";
-}
+    const saved = localStorage.getItem(key);
+    if (modes.includes(saved)) mode = saved;
+  } catch { /* Storage unavailable. */ }
 
-function saveMode(m) {
-  try { localStorage.setItem(STORE_KEY, m); } catch (e) {}
-}
+  let current;
+  let near = false;
+  let recovered = false;
+  const failed = new Set();
 
-if (canvas && !saveData) {
-  let mode = readMode();
-  let instance = null;
-  let started = false;
-  let pending = null;
-  // Bumped on every switch so a slow import for an old mode cannot win the race.
-  let generation = 0;
-
-  // The canvas is decorative and simply stays blank if three.js (CDN) or WebGL is
-  // unavailable; failures clear `pending` so a later intersection can retry.
-  const engines = {
-    cube: () => import("/cube.js?v=62376f87").then(({ initCube }) => initCube(canvas, "/cube-texture.webp?v=c61215e5")),
-    swarm: () => import("/particles.js?v=176d0c9b").then(({ initParticles }) => initParticles(canvas, { imageUrl: "/portrait-beads.webp?v=edb3c469" }))
-  };
-
-  const start = () => {
-    if (pending) return pending;
-    const gen = ++generation;
-    pending = engines[mode]()
-      .then((inst) => {
-        if (gen !== generation) { inst && inst.destroy && inst.destroy(); return false; }
-        instance = inst;
-        started = true;
-        wrapper.dataset.viz = mode;
-        return true;
-      })
-      .catch(() => {
-        pending = null;
-        return false;
-      });
-    return pending;
-  };
-
-  // A canvas keeps the first context type it hands out, so each engine gets a fresh one.
-  const freshCanvas = () => {
+  function reset() {
+    const old = current;
+    current = null;
+    delete wrapper.dataset.viz;
+    switcher.hidden = true;
+    if (!old) return;
+    clearTimeout(old.timer);
+    // WebGL contexts cannot be shared between the two engines.
     const next = canvas.cloneNode(false);
-    next.removeAttribute("style");
-    next.removeAttribute("width");
-    next.removeAttribute("height");
+    for (const attr of ["width", "height", "style"]) next.removeAttribute(attr);
     canvas.replaceWith(next);
     canvas = next;
-  };
-
-  const select = (next) => {
-    if (!MODES.includes(next) || next === mode) return;
-    mode = next;
-    saveMode(mode);
-    syncButtons();
-    const wasLoading = pending !== null;
-    generation++;
-    if (instance && instance.destroy) instance.destroy();
-    instance = null;
-    pending = null;
-    freshCanvas();
-    if (started || wasLoading) start();
-  };
-
-  function syncButtons() {
-    if (!switcher) return;
-    switcher.querySelectorAll("button[data-viz]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.dataset.viz === mode));
-    });
+    old.instance?.destroy();
   }
 
-  if (switcher) {
-    switcher.hidden = false;
-    syncButtons();
-    switcher.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-viz]");
-      if (b) select(b.dataset.viz);
-    });
+  function start(next) {
+    if (current || !near || failed.has(next)) return;
+    const run = current = { mode: next };
+    function fail() {
+      if (run !== current) return;
+      failed.add(next);
+      reset();
+      // Restore a previously working mode if a switch failed.
+      if (next !== mode) start(mode);
+    }
+    function ready() {
+      if (run !== current || run.painted) return;
+      run.painted = true;
+      clearTimeout(run.timer);
+      mode = next;
+      wrapper.dataset.viz = mode;
+      try { localStorage.setItem(key, mode); } catch { /* Storage unavailable. */ }
+      for (const button of switcher.querySelectorAll("button[data-viz]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.viz === mode));
+      }
+      switcher.hidden = failed.size > 0;
+    }
+    canvas.addEventListener("webglcontextlost", () => {
+      if (current !== run) return;
+      if (recovered) return fail();
+      recovered = true;
+      reset();
+      start(mode);
+    }, { once: true });
+    run.timer = setTimeout(fail, 6000);
+    engines[next](canvas, ready).then(instance => {
+      if (run === current) run.instance = instance;
+      else instance.destroy();
+    }).catch(fail);
   }
 
-  if (!("IntersectionObserver" in window)) {
-    start();
-  } else {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        // Stop observing only once something is actually up, so a failed attempt can
-        // be retried the next time the footer scrolls back into view.
-        start().then((ok) => {
-          if (ok) observer.disconnect();
-        });
-      },
-      { rootMargin: "200px 0px", threshold: 0 }
-    );
+  switcher.addEventListener("click", event => {
+    const next = event.target.closest("button[data-viz]")?.dataset.viz;
+    if (!modes.includes(next) || next === mode) return;
+    reset();
+    start(next);
+  });
+
+  window.addEventListener("online", () => {
+    failed.clear();
+    if (current?.painted) switcher.hidden = false;
+    else start(mode);
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      near = entries[entries.length - 1].isIntersecting;
+      if (near) start(mode);
+    }, { rootMargin: "0px" });
     observer.observe(wrapper);
+  } else {
+    near = true;
+    start(mode);
   }
 }
