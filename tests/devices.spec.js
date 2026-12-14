@@ -125,7 +125,9 @@ test.describe('single screen', () => {
   test('footer animation toggle: Cube / Swarm switch, persist, and meet 44px', async ({ page }) => {
     await page.goto('/');
     const sw = page.locator('.viz-switch');
-    await sw.scrollIntoViewIfNeeded();
+    const wrapper = page.locator('.cube-wrapper');
+    await wrapper.scrollIntoViewIfNeeded();
+    await expect(wrapper).toHaveAttribute('data-viz', 'cube');
     await expect(sw).toBeVisible();
     await expect(sw.locator('[aria-pressed="true"]')).toHaveText('Cube');
     for (const b of await sw.locator('button').all()) {
@@ -137,6 +139,8 @@ test.describe('single screen', () => {
     await expect(page.locator('#ascii-cube')).toHaveCount(1);
     expect(await page.evaluate(() => localStorage.getItem('mnk:footer-viz'))).toBe('swarm');
     await page.reload();
+    await wrapper.scrollIntoViewIfNeeded();
+    await expect(wrapper).toHaveAttribute('data-viz', 'swarm');
     await expect(page.locator('.viz-switch [aria-pressed="true"]')).toHaveText('Swarm');
   });
 

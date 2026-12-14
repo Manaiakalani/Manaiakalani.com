@@ -306,20 +306,16 @@ test('thoughts: search filters entries and shows no-results message', async ({ p
   const search = page.locator('#thought-search');
   await expect(search).toBeVisible();
 
+  const visible = page.locator('.thought-entry:visible');
+  const all = await page.locator('.thought-entry').count();
   await search.fill('GeoCities');
-  await page.waitForTimeout(300);
-  const visibleEntries = await page.locator('.thought-entry:visible').count();
-  expect(visibleEntries).toBe(1);
+  await expect(visible).toHaveCount(1);
 
   await search.fill('zzz-no-match-zzz');
-  await page.waitForTimeout(300);
   await expect(page.locator('#thoughts-no-results')).toBeVisible();
 
   await search.fill('');
-  await page.waitForTimeout(300);
-  const restored = await page.locator('.thought-entry:visible').count();
-  const all = await page.locator('.thought-entry').count();
-  expect(restored).toBe(all);
+  await expect(visible).toHaveCount(all);
 });
 
 test('thoughts: jump-to-entry nav lists all entries and navigates', async ({ page }) => {
