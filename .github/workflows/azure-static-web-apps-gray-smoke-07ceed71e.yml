@@ -14,9 +14,9 @@ permissions:
   pull-requests: write
 
 # Serialize pushes from the start so an older, slower test run cannot
-# replace a newer production deployment. PR previews remain independent.
+# replace a newer production deployment. Queue close behind any deployment for that PR.
 concurrency:
-  group: swa-${{ github.event_name == 'push' && 'production' || github.run_id }}
+  group: swa-${{ github.event_name == 'push' && 'production' || github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:

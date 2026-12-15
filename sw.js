@@ -2,7 +2,7 @@
  * Service worker - offline support for manaiakalani.com
  * Strategy:
  *   - HTML documents (navigations AND prefetched pages): network-first, fall back
- *     to cache, then to the cached home page / 404 when fully offline. Routing by
+ *     to recent cached pages after 250 ms or any cached copy when offline. Routing by
  *     destination (not just req.mode) keeps prefetched documents off the cache-first
  *     path so they can never strand users on a stale page.
  *   - Versioned static assets (?v=…): cache-first (immutable - a new deploy requests
@@ -15,7 +15,7 @@
  *     network - the worker never intercepts them.
  * Bump CACHE on every deploy so the activate step purges the previous cache.
  */
-var CACHE = 'mnk-cache-v16';
+var CACHE = 'mnk-cache-v17';
 var PRETTY = {
     '/thoughts': '/thoughts.html',
     '/projects': '/projects.html',
@@ -112,16 +112,33 @@ self.addEventListener('fetch', function (event) {
         var response = Promise.resolve(event.preloadResponse)
             .catch(function () { return null; })
             .then(function (preload) { return preload || fetch(req); });
+        // Keep the refresh alive even after a cached page wins. Clone before
+        // respondWith can consume the response body.
+        event.waitUntil(response.then(function (res) {
+            if (res.status !== 200 || res.type !== 'basic') return;
+            var copy = res.clone();
+            return caches.open(CACHE).then(function (cache) {
+                return cache.put(req, copy);
+            });
+        }).catch(function () { /* offline or cache unavailable */ }));
+
+        var result = response;
+        if (req.mode === 'navigate' && isDocPath(url.pathname) && !url.search &&
+            !req.isReloadNavigation && req.cache !== 'reload' && req.cache !== 'no-cache') {
+            var timer;
+            var fallback = new Promise(function (resolve) {
+                timer = setTimeout(resolve, 250);
+            }).then(function () {
+                return caches.match(req, { cacheName: CACHE });
+            }).catch(function () { return null; }).then(function (hit) {
+                // Older pages may reference assets removed in a later deploy.
+                var age = hit && Date.now() - Date.parse(hit.headers.get('date'));
+                return hit && age < 86400000 ? hit : response;
+            });
+            result = Promise.race([response, fallback]).finally(function () { clearTimeout(timer); });
+        }
         event.respondWith(
-            response.then(function (res) {
-                if (res && res.status === 200 && res.type === 'basic') {
-                    var copy = res.clone();
-                    event.waitUntil(caches.open(CACHE).then(function (cache) {
-                        return cache.put(req, copy);
-                    }).catch(function () { /* ignore */ }));
-                }
-                return res;
-            }).catch(function () {
+            result.catch(function () {
                 return caches.match(req, { ignoreSearch: true }).then(function (hit) {
                     if (hit) return hit;
                     var twin = htmlTwin(url.pathname);
