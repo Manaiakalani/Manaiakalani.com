@@ -65,15 +65,65 @@ A lightweight, static personal site built with vanilla HTML, CSS, and JavaScript
 
 ## Local Development
 
-No build step required. Open `index.html` in a browser or serve it locally:
+No build step is required to preview the site. Open `index.html` in a browser or serve it locally:
 
 ```bash
 # Python
 python -m http.server 8000
 
-# Node.js (npx)
+# Node.js (npx) — clean URLs work via serve.json
 npx serve .
 ```
+
+If you edit generated artifacts (shared chrome in `components.js`, thought
+sources, CSS/JS referenced by the CSP), regenerate and verify them with Node 22.19+:
+
+```bash
+npm install
+npm run build      # rebuilds thoughts pages/feed/sitemap, chrome, asset stamps, CSP hashes, search index
+npm run check      # verifies every generated file is up to date
+```
+
+## Environment & Configuration
+
+The static site itself needs no configuration. Optional backend and CI settings:
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | Azure Static Web App settings (API) | Full Firebase service-account JSON; enables the shared Firestore guestbook and hit counter |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API | Alternative to `FIREBASE_SERVICE_ACCOUNT` (private key may keep `\n` escapes) |
+| `RATE_LIMIT_SALT` | API | Salt for hashing client IPs in rate-limit buckets; set a long random secret |
+| `RL_GUESTBOOK_LIMIT`, `RL_GUESTBOOK_WINDOW_MS`, `RL_COUNTER_LIMIT`, `RL_COUNTER_WINDOW_MS` | API | Tune write rate limits without redeploying |
+| `GITHUB_TOKEN` / `GH_TOKEN` | API | Optional token for the GitHub projects endpoint (raises the anonymous API rate limit) |
+| `BASE_URL` | Playwright / scripts | Override the target URL (defaults to `http://localhost:4173`) |
+
+See [`api/README.md`](api/README.md) for the full Firebase and rate-limiting setup.
+
+## Testing & CI
+
+```bash
+npx playwright install chromium   # first run only
+npm test                          # Playwright suite across 10 viewports (fit-and-finish, spacing, permalinks, responsiveness)
+npm run test:api                  # API unit tests (node --test in api/)
+npx lhci autorun                  # Lighthouse CI budgets (perf warn, a11y error, best-practices/SEO warn)
+```
+
+CI (`.github/workflows/azure-static-web-apps-gray-smoke-07ceed71e.yml`) runs
+all five `check:*` consistency checks, the API unit tests, Playwright, and
+Lighthouse CI before deploying to Azure Static Web Apps on `main`, then
+verifies the live HTML, stylesheet, scripts, and service worker.
+
+## Known Limitations & Troubleshooting
+
+- **Guestbook and hit counter need Firebase.** Without credentials the API
+  reports `backend: "unconfigured"`: signatures stay in each visitor's
+  `localStorage` and the hit counter stays hidden. A failing backend never
+  breaks the page.
+- **CSP is hash-pinned.** Editing inline scripts or asset query strings without
+  running `npm run build` causes `npm run check` (and CI) to fail on purpose.
+- **Thought pages are generated.** `thoughts/<slug>.html`, `feed.xml`,
+  `sitemap.xml`, routes, and social cards must be regenerated with
+  `npm run build`; `npm run build:og` refreshes social cards when images are missing.
 
 ## License
 
